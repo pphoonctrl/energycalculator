@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zendure Simulator V6.3 - Werkende Hub-Schakelaar</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #121212; color: #e0e0e0; padding: 20px; display: flex; justify-content: center; }
+        .container { max-width: 720px; width: 100%; background: #1e1e1e; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        h1 { text-align: center; color: #4caf50; font-size: 24px; margin-bottom: 5px; }
+        p.subtitle { text-align: center; color: #888; margin-top: 0; margin-bottom: 25px; font-size: 14px; }
+        .section { margin-bottom: 20px; padding: 15px; background: #2a2a2a; border-radius: 8px; }
+        h3 { margin-top: 0; color: #fff; font-size: 15px; border-bottom: 1px solid #444; padding-bottom: 5px; }
+        label { display: block; margin: 10px 0; cursor: pointer; font-size: 14px; }
+        input[type="radio"], input[type="checkbox"] { margin-right: 10px; accent-color: #4caf50; }
+        .result-box { text-align: center; padding: 20px; border-radius: 8px; margin-top: 20px; font-weight: bold; background-color: rgba(76, 175, 80, 0.15); border: 2px solid #4caf50; color: #81c784; }
+        .result-jaar { font-size: 22px; margin-bottom: 5px; }
+        .result-maand { font-size: 18px; color: #bbb; font-weight: normal; }
+        .explanation { font-size: 14px; color: #aaa; margin-top: 15px; line-height: 1.6; }
+        .stats { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; font-size: 13px; color: #888; border-top: 1px dashed #444; padding-top: 10px; }
+        .badge { background: #ff9800; color: #000; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: bold; margin-left: 5px; }
+        .chart-container { position: relative; width: 100%; height: 260px; margin-top: 15px; }
+        .seizoen-btn { display: inline-block; padding: 6px 12px; border-radius: 6px; background: #333; cursor: pointer; margin-right: 10px; font-weight: bold; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Zendure Totaal-Simulator v6.3</h1>
+    <p class="subtitle">Directe Hub-Vergelijking (800W vs 2400W)</p>
+
+    <!-- Schakelaar 1: Type Contract -->
+    <div class="section">
+        <h3>1. Kies het type energiecontract</h3>
+        <label><input type="radio" name="contract" value="vast" onchange="bereken()"> Vast contract 2027 (Netto teruglevering, geen slim uurladen)</label>
+        <label><input type="radio" name="contract" value="dynamisch" checked onchange="bereken()"> Dynamisch contract (Slim uurladen)</label>
+    </div>
+
+    <!-- Schakelaar 2: Airco Verwarming -->
+    <div class="section">
+        <h3>2. Manier van verwarmen in de winter</h3>
+        <label><input type="checkbox" id="aircoVerwarmen" onchange="bereken()"> Verwarmen met 3x Airco (Vangt 70% van gasverbruik op)</label>
+    </div>
+
+    <!-- Schakelaar 3: De Batterij -->
+    <div class="section">
+        <h3>3. Kies de Zendure Batterij-capaciteit</h3>
+        <label><input type="radio" name="accu" value="0" onchange="bereken()"> Geen accu (0 kWh)</label>
+        <label><input type="radio" name="accu" value="1" onchange="bereken()"> Zendure Solarflow 800 Plus (1,92 kWh)</label>
+        <label><input type="radio" name="accu" value="3" checked onchange="bereken()"> Zendure Solarflow 800 Plus + 2x AB2000L (5,76 kWh)</label>
+    </div>
+
+    <!-- Schakelaar 4: Hub Type -->
+    <div class="section" id="hub-sectie">
+        <h3>4. Kies het Hub Vermogen (Laad/Ontlaadsnelheid)</h3>
+        <label><input type="radio" name="hub" value="800" onchange="bereken()"> Zendure Solarflow 800 Plus (800W - Vangt alleen basislast op)</label>
+        <label><input type="radio" name="hub" value="2400" checked onchange="bereken()"> Zendure Solarflow 2400 (2400W - Vangt pieken op) <span class="badge">Noodzakelijk bij Koken/Stoken</span></label>
+    </div>
+
+    <!-- Het Dynamische Resultaat -->
+    <div id="result" class="result-box">
+        <div class="result-jaar" id="box-jaar">Jaarkosten berekenen...</div>
+        <div class="result-maand" id="box-maand"></div>
+    </div>
+
+    <!-- 24-uurs Grafiek -->
+    <div class="section">
+        <h3>📊 24-uurs Energieprofiel</h3>
+        <div style="margin-bottom: 15px; text-align: center;">
+            <label style="display:inline-block;" class="seizoen-btn">
+                <input type="radio" name="seizoen" value="zomer" onchange="bereken()"> ☀️ Zomersituatie (100% Zon)
+            </label>
+            <label style="display:inline-block;" class="seizoen-btn">
+                <input type="radio" name="seizoen" value="winter" checked onchange="bereken()"> ❄️ Wintersituatie (Uurladen)
+            </label>
+        </div>
+        <div class="chart-container">
+            <canvas id="energieGrafiek"></canvas>
+        </div>
+    </div>
+
+    <!-- Toelichting tekst -->
+    <div id="explanation" class="explanation">Uitleg laadt...</div>
+    <div id="breakdown" class="stats"></div>
+</div>
+
+<script>
+let myChart = null; 
+
+function bereken() {
+    const jaarOpwek = 3740; 
+    let jaarVerbruikStroom = 5239; 
+    let jaarVerbruikGas = 695; 
+
+    const contract = document.querySelector('input[name="contract"]:checked').value;
+    const accuOptie = document.querySelector('input[name="accu"]:checked').value;
+    const aircoAan = document.getElementById("aircoVerwarmen").checked;
+    const hubOptie = document.querySelector('input[name="hub"]:checked').value;
+    const hubSectie = document.getElementById("hub-sectie");
+
+    if (accuOptie === "0") {
+        hubSectie.style.opacity = "0.4";
+        hubSectie.style.pointerEvents = "none";
+    } else {
+        hubSectie.style.opacity = "1";
+        hubSectie.style.pointerEvents = "auto";
+    }
+
+    let boxJaar = document.getElementById("box-jaar");
+    let boxMaand = document.getElementById("box-maand");
+    let explanationBox = document.getElementById("explanation");
+    let breakdownBox = document.getElementById("breakdown");
+
+    let stroomPrijsInkoop, stroomPrijsTeruglever, gasPrijs, vasteKostenJaar;
+
+    if (contract === "vast") {
+        stroomPrijsInkoop = 0.2789; 
+        stroomPrijsTeruglever = 0.0273; 
+        gasPrijs = 1.5069;
+        vasteKostenJaar = (9.49 + 7.49) * 12; 
+    } else {
+        stroomPrijsInkoop = 0.2781;
+        stroomPrijsTeruglever = 0.0489;
+        gasPrijs = 1.4679;
+        vasteKostenJaar = (6.05 + 6.05) * 12; 
+    }
+
+    if (aircoAan) {
+        jaarVerbruikGas = jaarVerbruikGas * 0.30; 
+        jaarVerbruikStroom += 1400; 
+    }
+
+    let gasKosten = (jaarVerbruikGas * gasPrijs);
+
+    let accuCapaciteit = 0;
+    if (accuOptie === "1") accuCapaciteit = 1.92;
+    if (accuOptie === "3") accuCapaciteit = 5.76;
+
+    let efficiëntieFactor = 1.0;
+    if (accuCapaciteit > 0) {
+        if (aircoAan) {
+            efficiëntieFactor = (hubOptie === "2400") ? 1.45 : 0.85;
+        } else {
+            efficiëntieFactor = (hubOptie === "2400") ? 1.15 : 0.90;
+        }
+    }
+
+    let jaarlijkseAccuOpbrengstKwh = 0;
+    let dynamischeUurWinst = 0;
+
+    if (accuCapaciteit > 0) {
+        jaarlijkseAccuOpbrengstKwh = (accuCapaciteit * 180) * efficiëntieFactor;
+        
+        if (contract === "dynamisch") {
+            let prijsVerschilPiekDal = 0.218; 
+            let aantalVolleLadingenPerJaar = (hubOptie === "2400") ? 250 : 160; 
+            dynamischeUurWinst = (accuCapaciteit * aantalVolleLadingenPerJaar) * prijsVerschilPiekDal;
+        }
+    }
+
+    let directEigenVerbruik = Math.min(jaarVerbruikStroom, jaarlijkseAccuOpbrengstKwh);
+    let resterendeInkoopStroom = Math.max(0, jaarVerbruikStroom - directEigenVerbruik);
+    let overgeblevenTeruglevering = Math.max(0, jaarOpwek - (directEigenVerbruik * 0.5));
+
+    let stroomKostenInkoop = (resterendeInkoopStroom * stroomPrijsInkoop) - dynamischeUurWinst;
+    let stroomOpbrengstTeruglever = overgeblevenTeruglevering * stroomPrijsTeruglever;
+
+    let nettoStroomKosten = stroomKostenInkoop - stroomOpbrengstTeruglever;
+    let totaleKostenPakket = nettoStroomKosten + gasKosten + vasteKostenJaar;
+    let totaleKostenMaand = totaleKostenPakket / 12;
+
+    boxJaar.innerHTML = "Totale Energierekening: € " + totaleKostenPakket.toFixed(0) + " / jaar";
+    boxMaand.innerHTML = "Gemiddeld per maand: € " + totaleKostenMaand.toFixed(0) + " / maand";
+
+    let tekst = "";
+    if (hubOptie === "800") {
+        tekst += "⚠️ **800W Limiet Actief:** Om 18:00 uur bij het koken/stoken vraagt het huis 2.500W+. De 800W hub geeft maximaal 800 Watt af. De overige 1.700W+ koop je 's avonds duur in van het net!";
+    } else {
+        tekst += "⚡ **2400W Hub Actief:** De Solarflow 2400 kan tot 2.400 Watt direct uit de batterij drukken, waardoor je de avondpiek wél volledig opvangt uit je opslag!";
+    }
+
+    explanationBox.innerHTML = tekst;
+
+    breakdownBox.innerHTML = `
+        <div style="display:flex; justify-content:space-between;"><span>Gas (${jaarVerbruikGas.toFixed(0)} m³ @ €${gasPrijs.toFixed(2)}):</span><span>€ ${gasKosten.toFixed(0)}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Stroom Inkoop (Inclusief uur-winst):</span><span>€ ${stroomKostenInkoop.toFixed(0)}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Stroom Terugleververgoeding:</span><span>-€ ${stroomOpbrengstTeruglever.toFixed(0)}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Vaste leveringskosten:</span><span>+€ ${vasteKostenJaar.toFixed(0)}</span></div>
+        <div style="display:flex; justify-content:space-between; font-weight:bold; margin-top:5px; border-top:1px solid #444; padding-top:5px;"><span>Totaal (Gas + Stroom + Vaste kosten):</span><span>€ ${totaleKostenPakket.toFixed(0)} / jaar</span></div>
+    `;
+
+    updateGrafiek(aircoAan, accuCapaciteit, hubOptie, contract);
+}
+
+function updateGrafiek(aircoAan, accuCapaciteit, hubOptie, contract) {
+    const seizoen = document.querySelector('input[name="seizoen"]:checked').value;
+    const uren = ['00:00','02:00','04:00','06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00','23:00'];
+    
+    let opwekData = [];
+    let verbruikData = [];
+    
+    // HARDING LOGICA: Bepaal de keiharde hub-limiet (800W of 2400W)
+    const maxHubWatt = (hubOptie === "2400") ? 2400 : 800;
+    let accuInzetData = [];
+    let resterendeAccuKwh = accuCapaciteit;
+
+    if (seizoen === "zomer") {
+        opwekData = [0, 0, 0, 0, 500, 2200, 3400, 3600, 2800, 1200, 100, 0, 0];
+        // Inductiekookpiek om 18:00 uur ingesteld op 2.500 Watt
+        verbruikData = [200, 200, 200, 300, 400, 500, 600, 500, 600, 2500, 800, 300, 200]; 
+
+        for (let i = 0; i < uren.length; i++) {
+            let opwek = opwekData[i];
+            let vraag = verbruikData[i];
+            
+            if (opwek > vraag) {
+                accuInzetData.push(0); 
+                if (accuCapaciteit > 0) resterendeAccuKwh = Math.min(accuCapaciteit, resterendeAccuKwh + 1.2);
+            } else {
+                let behoefte = vraag - opwek;
+                if (resterendeAccuKwh > 0 && accuCapaciteit > 0) {
+                    // CAPPED OP MAX HUB WATT
+                    let levering = Math.min(behoefte, maxHubWatt);
+                    resterendeAccuKwh = Math.max(0, resterendeAccuKwh - (levering * 2 / 1000));
+                    accuInzetData.push(Math.round(levering));
+                } else {
+                    accuInzetData.push(0);
+                }
+            }
+        }
+    } else {
+        // WINTER
+        opwekData = [0, 0, 0, 0, 50, 300, 600, 700, 400, 50, 0, 0, 0];
+        verbruikData = aircoAan 
+            ? [600, 600, 500, 700, 1100, 1300, 1200, 1100, 1500, 3500, 2600, 1200, 800]
+            : [300, 300, 300, 400, 600, 800, 800, 700, 900, 2500, 1500, 600, 400]; // Kookpiek van 2500W om 18:00
+
+        let nachtGeladen = (contract === "dynamisch" && accuCapaciteit > 0);
+        if (nachtGeladen) resterendeAccuKwh = accuCapaciteit; 
+
+        for (let i = 0; i < uren.length; i++) {
+            let opwek = opwekData[i];
+            let vraag = verbruikData[i];
+            let behoefte = vraag - opwek;
+
+            if (resterendeAccuKwh > 0 && accuCapaciteit > 0 && behoefte > 0) {
+                // CAPPED OP MAX HUB WATT
+                let levering = Math.min(behoefte, maxHubWatt);
+                
+                // Trek af van acculading
+                resterendeAccuKwh = Math.max(0, resterendeAccuKwh - (levering * 2 / 1000));
+                
+                if (resterendeAccuKwh === 0 && accuCapaciteit < 3) {
+                    levering = levering * 0.2; 
+                }
+                
+                accuInzetData.push(Math.round(levering));
+            } else {
+                accuInzetData.push(0);
+            }
+        }
+    }
+
+    const ctx = document.getElementById('energieGrafiek').getContext('2d');
+    if (myChart) myChart.destroy(); 
+
+    myChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: uren,
+            datasets: [
+                {
+                    label: '☀️ Zonne-opwek (Watt)',
+                    data: opwekData,
+                    borderColor: '#ffeb3b',
+                    backgroundColor: 'rgba(255, 235, 59, 0.15)',
+                    fill: true,
+                    tension: 0.4
+                },
+                {
+                    label: '🏠 Huisverbruik (Watt)',
+                    data: verbruikData,
+                    borderColor: '#f44336',
+                    backgroundColor: 'rgba(244, 67, 54, 0.05)',
+                    borderDash: [5, 5],
+                    fill: false,
+                    tension: 0.3
+                },
+                {
+                    label: '🔋 Uit Accu Geleverd (Watt)',
+                    data: accuInzetData,
+                    borderColor: '#4caf50',
+                    backgroundColor: 'rgba(76, 175, 80, 0.35)',
+                    fill: true,
+                    tension: 0.2
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#333' }, ticks: { color: '#aaa', callback: function(value) { return value + ' W'; } } },
+                x: { grid: { color: '#333' }, ticks: { color: '#aaa' } }
+            },
+            plugins: { legend: { labels: { color: '#e0e0e0' } } }
+        }
+    });
+}
+
+bereken();
+</script>
+
+</body>
+</html>
