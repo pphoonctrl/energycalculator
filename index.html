@@ -1,316 +1,2249 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zendure Simulator V6.3 - Werkende Hub-Schakelaar</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #121212; color: #e0e0e0; padding: 20px; display: flex; justify-content: center; }
-        .container { max-width: 720px; width: 100%; background: #1e1e1e; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-        h1 { text-align: center; color: #4caf50; font-size: 24px; margin-bottom: 5px; }
-        p.subtitle { text-align: center; color: #888; margin-top: 0; margin-bottom: 25px; font-size: 14px; }
-        .section { margin-bottom: 20px; padding: 15px; background: #2a2a2a; border-radius: 8px; }
-        h3 { margin-top: 0; color: #fff; font-size: 15px; border-bottom: 1px solid #444; padding-bottom: 5px; }
-        label { display: block; margin: 10px 0; cursor: pointer; font-size: 14px; }
-        input[type="radio"], input[type="checkbox"] { margin-right: 10px; accent-color: #4caf50; }
-        .result-box { text-align: center; padding: 20px; border-radius: 8px; margin-top: 20px; font-weight: bold; background-color: rgba(76, 175, 80, 0.15); border: 2px solid #4caf50; color: #81c784; }
-        .result-jaar { font-size: 22px; margin-bottom: 5px; }
-        .result-maand { font-size: 18px; color: #bbb; font-weight: normal; }
-        .explanation { font-size: 14px; color: #aaa; margin-top: 15px; line-height: 1.6; }
-        .stats { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; font-size: 13px; color: #888; border-top: 1px dashed #444; padding-top: 10px; }
-        .badge { background: #ff9800; color: #000; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: bold; margin-left: 5px; }
-        .chart-container { position: relative; width: 100%; height: 260px; margin-top: 15px; }
-        .seizoen-btn { display: inline-block; padding: 6px 12px; border-radius: 6px; background: #333; cursor: pointer; margin-right: 10px; font-weight: bold; font-size: 13px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Zendure Solarflow Energiecalculator V12</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Carbon surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Carbon ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Carbon rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Carbon accents */
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic tokens */
+      --positive: #198038;
+      --warning: #8e6a00;
+      --warning-container: #fcf4d6;
+      --focus: #0f62fe;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Typography */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --indicator-positive: 3px solid var(--positive);
+      --indicator-warning: 3px solid var(--warning);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header / Masthead */
+    .app-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .header-eyebrow {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .app-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .app-title strong {
+      font-weight: 600;
+    }
+    .app-subtitle {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      font-size: var(--body-size);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 0;
+      border-radius: 0;
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      padding-right: var(--space-lg);
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-positive {
+      background-color: var(--tertiary-container);
+      color: var(--positive);
+    }
+    .tag-neutral {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* KPI Summary Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .kpi-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: clamp(1.625rem, 1.35rem + 0.8vw, 2.125rem);
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .delta-positive {
+      color: var(--positive);
+      font-family: var(--font-label);
+      font-weight: 500;
+    }
+    .delta-negative {
+      color: var(--error);
+      font-family: var(--font-label);
+      font-weight: 500;
+    }
+
+    /* Main Workspace Asymmetric Layout: Controls (4 cols) + Results (8 cols) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Control Panel */
+    .control-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Selectable Carbon Option Cards */
+    .option-stack {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .option-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .option-btn {
+      width: 100%;
+      min-height: 44px;
+      text-align: left;
+      background-color: var(--background);
+      border: 0;
+      border-left: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .option-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .option-btn.is-selected {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left: 3px solid var(--primary);
+    }
+    .option-btn-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+    .option-btn-price {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+    .option-btn-meta {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .option-btn.is-selected .option-btn-meta {
+      color: var(--on-primary-container);
+    }
+
+    /* Interactive Switch Rows */
+    .switch-card {
+      background-color: var(--background);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-left: 3px solid transparent;
+    }
+    .switch-card.is-on {
+      border-left: 3px solid var(--primary);
+    }
+    .switch-card.is-airco-on {
+      border-left: 3px solid var(--positive);
+    }
+    .switch-card.is-disabled {
+      opacity: 0.6;
+    }
+    .switch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .switch-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .switch-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .switch-btn {
+      min-width: 84px;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      border: 1px solid var(--outline);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+    .switch-btn:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .switch-btn[aria-checked="true"] {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .switch-btn.is-airco[aria-checked="true"] {
+      background-color: var(--positive);
+      border-color: var(--positive);
+      color: var(--on-primary);
+    }
+    .switch-btn:disabled {
+      cursor: not-allowed;
+    }
+    .switch-dot {
+      width: 10px;
+      height: 10px;
+      background-color: var(--outline);
+      display: inline-block;
+    }
+    .switch-btn[aria-checked="true"] .switch-dot {
+      background-color: var(--on-primary);
+    }
+
+    /* Slider + Number Input Pairs */
+    .field-row {
+      background-color: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .range-input {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 36px;
+      margin: 0;
+      cursor: pointer;
+    }
+    .num-input {
+      width: 100%;
+      height: 40px;
+      background-color: var(--surface-container);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      text-align: right;
+    }
+    .num-input:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    /* Notification Strip */
+    .notice-strip {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+    }
+    .notice-strip.is-positive {
+      border-left: var(--indicator-positive);
+      background-color: var(--tertiary-container);
+    }
+    .notice-strip.is-warning {
+      border-left: var(--indicator-warning);
+      background-color: var(--warning-container);
+    }
+
+    /* Results Column */
+    .results-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .panel-layer {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel-layer .panel-inner {
+      background-color: var(--background);
+      padding: var(--space-md);
+    }
+
+    /* Chart Header + Tabs */
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+    }
+    .chart-unit {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .tab-row {
+      display: flex;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-xs);
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      height: 340px;
+      background-color: var(--background);
+      padding: var(--space-md);
+    }
+
+    /* Two-column charts row */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Carbon Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--background);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    table.carbon-table thead th {
+      background-color: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+    table.carbon-table thead th.num,
+    table.carbon-table tbody td.num,
+    table.carbon-table tfoot td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    table.carbon-table tbody tr {
+      border-bottom: var(--rule);
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container);
+    }
+    table.carbon-table tbody tr.is-selected-row {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+    table.carbon-table tbody tr.is-selected-row td:first-child {
+      border-left: 3px solid var(--primary);
+    }
+    table.carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: middle;
+    }
+    table.carbon-table tfoot td {
+      padding: var(--space-md);
+      font-weight: 600;
+      background-color: var(--surface-container-high);
+      border-top: 2px solid var(--outline);
+    }
+    .row-sub {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-weight: 400;
+    }
+
+    /* Methodology & Sources footer */
+    .sources-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+    }
+    .sources-footer h3 {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+    .sources-footer ul {
+      margin: 0;
+      padding-left: var(--space-md);
+    }
+    .sources-footer li + li {
+      margin-top: var(--space-xs);
+    }
+
+    /* Container queries for compact card adjustments */
+    .card-container { container-type: inline-size; }
+    @container (max-width: 340px) {
+      .option-grid-2 { grid-template-columns: 1fr; }
+      .field-controls { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .control-panel, .panel-layer {
+        padding: var(--space-md);
+      }
+      .chart-box {
+        min-height: 260px;
+        height: 280px;
+        padding: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
 </head>
 <body>
+  <div class="page-grid">
+    <!-- Header -->
+    <header class="app-header">
+      <div>
+        <div class="header-eyebrow">GEORGE GERSHWINSTRAAT 102 · ZAANDIJK · LIANDER · BUDGET ENERGIE 2027</div>
+        <h1 class="app-title">Zendure Solarflow <strong>Energiecalculator V12</strong></h1>
+        <p class="app-subtitle">
+          Integrale kosten-, besparings- en terugverdientijdcalculator voor Solarflow 800 Plus (800W) en 2400 (2400W),
+          inclusief post-salderingstarieven 2027, € 0 welkomstkorting en COP 1:4 airco-verwarming (−70% gas).
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" onclick="exportCsv()">Exporteer CSV</button>
+        <button type="button" class="btn btn-ghost" id="btn-reset" onclick="resetDefaults(this)">Herstel standaardwaarden</button>
+      </div>
+    </header>
 
-<div class="container">
-    <h1>Zendure Totaal-Simulator v6.3</h1>
-    <p class="subtitle">Directe Hub-Vergelijking (800W vs 2400W)</p>
+    <!-- Primary KPI Strip (Leads with the answer) -->
+    <section aria-label="Kernresultaten">
+      <div class="kpi-grid">
+        <article class="kpi-tile is-primary">
+          <div class="kpi-label">
+            <span>Totale Jaarrekening</span>
+            <span class="tag" id="kpi-contract-tag">Vast</span>
+          </div>
+          <div class="kpi-value" id="kpi-total-bill">€ 0</div>
+          <div class="kpi-sub">
+            <span id="kpi-monthly-bill">€ 0,00 / maand</span>
+            <span>·</span>
+            <span id="kpi-bill-delta" class="delta-positive">€ 0 t.o.v. referentie</span>
+          </div>
+        </article>
 
-    <!-- Schakelaar 1: Type Contract -->
-    <div class="section">
-        <h3>1. Kies het type energiecontract</h3>
-        <label><input type="radio" name="contract" value="vast" onchange="bereken()"> Vast contract 2027 (Netto teruglevering, geen slim uurladen)</label>
-        <label><input type="radio" name="contract" value="dynamisch" checked onchange="bereken()"> Dynamisch contract (Slim uurladen)</label>
-    </div>
+        <article class="kpi-tile">
+          <div class="kpi-label">
+            <span>Totale Jaarbesparing</span>
+            <span class="tag tag-positive" id="kpi-airco-tag">Airco UIT</span>
+          </div>
+          <div class="kpi-value" id="kpi-total-saving">€ 0</div>
+          <div class="kpi-sub" id="kpi-saving-split">
+            Accu: € 0 · Airco: € 0
+          </div>
+        </article>
 
-    <!-- Schakelaar 2: Airco Verwarming -->
-    <div class="section">
-        <h3>2. Manier van verwarmen in de winter</h3>
-        <label><input type="checkbox" id="aircoVerwarmen" onchange="bereken()"> Verwarmen met 3x Airco (Vangt 70% van gasverbruik op)</label>
-    </div>
+        <article class="kpi-tile">
+          <div class="kpi-label">
+            <span>Investering &amp; Terugverdientijd</span>
+            <span class="tag tag-neutral" id="kpi-cap-tag">1,92 kWh</span>
+          </div>
+          <div class="kpi-value" id="kpi-payback">— jaar</div>
+          <div class="kpi-sub" id="kpi-investment-sub">
+            Hardware: € 549 · Accu-besparing: € 0/jr
+          </div>
+        </article>
 
-    <!-- Schakelaar 3: De Batterij -->
-    <div class="section">
-        <h3>3. Kies de Zendure Batterij-capaciteit</h3>
-        <label><input type="radio" name="accu" value="0" onchange="bereken()"> Geen accu (0 kWh)</label>
-        <label><input type="radio" name="accu" value="1" onchange="bereken()"> Zendure Solarflow 800 Plus (1,92 kWh)</label>
-        <label><input type="radio" name="accu" value="3" checked onchange="bereken()"> Zendure Solarflow 800 Plus + 2x AB2000L (5,76 kWh)</label>
-    </div>
+        <article class="kpi-tile">
+          <div class="kpi-label">
+            <span>Energiebalans (Netto)</span>
+            <span class="tag tag-neutral" id="kpi-gas-tag">695 m³ gas</span>
+          </div>
+          <div class="kpi-value" id="kpi-net-kwh">0 kWh</div>
+          <div class="kpi-sub" id="kpi-energy-sub">
+            Teruglevering: 0 kWh · Gas: 695 m³
+          </div>
+        </article>
+      </div>
+    </section>
 
-    <!-- Schakelaar 4: Hub Type -->
-    <div class="section" id="hub-sectie">
-        <h3>4. Kies het Hub Vermogen (Laad/Ontlaadsnelheid)</h3>
-        <label><input type="radio" name="hub" value="800" onchange="bereken()"> Zendure Solarflow 800 Plus (800W - Vangt alleen basislast op)</label>
-        <label><input type="radio" name="hub" value="2400" checked onchange="bereken()"> Zendure Solarflow 2400 (2400W - Vangt pieken op) <span class="badge">Noodzakelijk bij Koken/Stoken</span></label>
-    </div>
-
-    <!-- Het Dynamische Resultaat -->
-    <div id="result" class="result-box">
-        <div class="result-jaar" id="box-jaar">Jaarkosten berekenen...</div>
-        <div class="result-maand" id="box-maand"></div>
-    </div>
-
-    <!-- 24-uurs Grafiek -->
-    <div class="section">
-        <h3>📊 24-uurs Energieprofiel</h3>
-        <div style="margin-bottom: 15px; text-align: center;">
-            <label style="display:inline-block;" class="seizoen-btn">
-                <input type="radio" name="seizoen" value="zomer" onchange="bereken()"> ☀️ Zomersituatie (100% Zon)
-            </label>
-            <label style="display:inline-block;" class="seizoen-btn">
-                <input type="radio" name="seizoen" value="winter" checked onchange="bereken()"> ❄️ Wintersituatie (Uurladen)
-            </label>
+    <!-- Main Workspace: Left Controls + Right Charts & Tables -->
+    <main class="workspace-grid">
+      <!-- Left: Configurator & Inputs -->
+      <aside class="control-panel card-container" aria-label="Instellingen en configuratie">
+        <div class="section-head">
+          <h2 class="section-title">Systeemconfiguratie</h2>
+          <span class="mono-label" style="margin:0">V12 Live</span>
         </div>
-        <div class="chart-container">
-            <canvas id="energieGrafiek"></canvas>
+
+        <!-- 1. Hub Vermogen -->
+        <div class="control-group">
+          <span class="mono-label">1. Kies het vermogen van de accu</span>
+          <div class="option-stack" id="hub-options">
+            <button type="button" class="option-btn is-selected" data-hub="800" onclick="selectHub(800)">
+              <div class="option-btn-top">
+                <span>Zendure Solarflow 800 Plus (800W)</span>
+                <span class="option-btn-price">€ 549</span>
+              </div>
+              <span class="option-btn-meta">Inclusief 1,92 kWh basisaccu · Vangt basislast op</span>
+            </button>
+            <button type="button" class="option-btn" data-hub="2400" onclick="selectHub(2400)">
+              <div class="option-btn-top">
+                <span>Zendure Solarflow 2400 (2400W)</span>
+                <span class="option-btn-price">€ 949</span>
+              </div>
+              <span class="option-btn-meta">Inclusief 2,88 kWh basisaccu · Vangt koken &amp; airco-pieken op</span>
+            </button>
+          </div>
         </div>
-    </div>
 
-    <!-- Toelichting tekst -->
-    <div id="explanation" class="explanation">Uitleg laadt...</div>
-    <div id="breakdown" class="stats"></div>
-</div>
+        <!-- 2. Extra Accucapaciteit -->
+        <div class="control-group">
+          <span class="mono-label" id="extra-battery-label">2. Kies Extra Accucapaciteit (+1,92 kWh à € 519)</span>
+          <div class="option-grid-2" id="extra-options">
+            <button type="button" class="option-btn is-selected" data-extra="0" onclick="selectExtra(0)">
+              <div class="option-btn-top">
+                <span>Geen extra</span>
+                <span class="option-btn-price" id="extra-price-0">+€ 0</span>
+              </div>
+              <span class="option-btn-meta" id="extra-cap-0">Totaal 1,92 kWh</span>
+            </button>
+            <button type="button" class="option-btn" data-extra="1" onclick="selectExtra(1)">
+              <div class="option-btn-top">
+                <span>1x extra accu</span>
+                <span class="option-btn-price" id="extra-price-1">+€ 519</span>
+              </div>
+              <span class="option-btn-meta" id="extra-cap-1">Totaal 3,84 kWh</span>
+            </button>
+            <button type="button" class="option-btn" data-extra="2" onclick="selectExtra(2)">
+              <div class="option-btn-top">
+                <span>2x extra accu</span>
+                <span class="option-btn-price" id="extra-price-2">+€ 1.038</span>
+              </div>
+              <span class="option-btn-meta" id="extra-cap-2">Totaal 5,76 kWh</span>
+            </button>
+            <button type="button" class="option-btn" data-extra="3" onclick="selectExtra(3)">
+              <div class="option-btn-top">
+                <span>3x extra accu</span>
+                <span class="option-btn-price" id="extra-price-3">+€ 1.557</span>
+              </div>
+              <span class="option-btn-meta" id="extra-cap-3">Totaal 7,68 kWh</span>
+            </button>
+          </div>
+        </div>
 
-<script>
-let myChart = null; 
+        <!-- 3. Contracttype -->
+        <div class="control-group">
+          <span class="mono-label">3. Energiecontract</span>
+          <div class="option-grid-2" id="contract-options">
+            <button type="button" class="option-btn is-selected" data-contract="vast" onclick="selectContract('vast')">
+              <div class="option-btn-top">
+                <span>Vast</span>
+              </div>
+              <span class="option-btn-meta">€ 0,2802/kWh · € 1,6161/m³</span>
+            </button>
+            <button type="button" class="option-btn" data-contract="dynamisch" onclick="selectContract('dynamisch')">
+              <div class="option-btn-top">
+                <span>Dynamisch</span>
+              </div>
+              <span class="option-btn-meta">€ 0,3486/kWh · Slim uurladen</span>
+            </button>
+          </div>
+        </div>
 
-function bereken() {
-    const jaarOpwek = 3740; 
-    let jaarVerbruikStroom = 5239; 
-    let jaarVerbruikGas = 695; 
+        <!-- 4. Schakelaars / Opties -->
+        <div class="control-group">
+          <span class="mono-label">4. Schakelaars &amp; Strategie</span>
 
-    const contract = document.querySelector('input[name="contract"]:checked').value;
-    const accuOptie = document.querySelector('input[name="accu"]:checked').value;
-    const aircoAan = document.getElementById("aircoVerwarmen").checked;
-    const hubOptie = document.querySelector('input[name="hub"]:checked').value;
-    const hubSectie = document.getElementById("hub-sectie");
+          <!-- Verwarmen met airco (100% live interactive) -->
+          <div class="switch-card" id="airco-switch-card">
+            <div class="switch-header">
+              <span class="switch-title" id="label-airco">Verwarmen met airco</span>
+              <button
+                type="button"
+                id="btn-toggle-airco"
+                class="switch-btn is-airco"
+                role="switch"
+                aria-checked="false"
+                aria-labelledby="label-airco"
+                onclick="toggleAirco()"
+              >
+                <span class="switch-dot" aria-hidden="true"></span>
+                <span id="airco-state-text">UIT</span>
+              </button>
+            </div>
+            <p class="switch-desc" id="airco-status-desc">
+              Uit: 100% verwarmen via Intergas CV-ketel. Zet AAN voor 70% gasbesparing en COP 1:4 elektrische airco-warmte.
+            </p>
+          </div>
 
-    if (accuOptie === "0") {
-        hubSectie.style.opacity = "0.4";
-        hubSectie.style.pointerEvents = "none";
-    } else {
-        hubSectie.style.opacity = "1";
-        hubSectie.style.pointerEvents = "auto";
-    }
+          <!-- Zero-feed-in (Vast contract) -->
+          <div class="switch-card" id="zerofeed-switch-card">
+            <div class="switch-header">
+              <span class="switch-title" id="label-zerofeed">Zero-feed-in (overschot blokkeren)</span>
+              <button
+                type="button"
+                id="btn-toggle-zerofeed"
+                class="switch-btn"
+                role="switch"
+                aria-checked="false"
+                aria-labelledby="label-zerofeed"
+                onclick="toggleZeroFeedIn()"
+              >
+                <span class="switch-dot" aria-hidden="true"></span>
+                <span id="zerofeed-state-text">UIT</span>
+              </button>
+            </div>
+            <p class="switch-desc" id="zerofeed-status-desc">
+              Alleen voor Vast contract: schakelt omvormer terug bij volle accu zodat teruglevering en terugleverkosten (€ 0,0450/kWh) naar € 0 gaan.
+            </p>
+          </div>
+        </div>
 
-    let boxJaar = document.getElementById("box-jaar");
-    let boxMaand = document.getElementById("box-maand");
-    let explanationBox = document.getElementById("explanation");
-    let breakdownBox = document.getElementById("breakdown");
+        <!-- 5. Verbruiksprofiel (Presets + Sliders) -->
+        <div class="control-group">
+          <span class="mono-label">5. Verbruiksuitgangspunt (Zonder accu &amp; airco)</span>
+          <div class="option-grid-2">
+            <button type="button" class="option-btn is-selected" id="preset-jaarnota" onclick="applyPreset('jaarnota')">
+              <div class="option-btn-top"><span>Jaarnota 2025</span></div>
+              <span class="option-btn-meta">5.239 / 3.740 kWh · 695 m³</span>
+            </button>
+            <button type="button" class="option-btn" id="preset-budget" onclick="applyPreset('budget')">
+              <div class="option-btn-top"><span>Budget 2027</span></div>
+              <span class="option-btn-meta">3.700 / 5.100 kWh · 1.400 m³</span>
+            </button>
+          </div>
 
-    let stroomPrijsInkoop, stroomPrijsTeruglever, gasPrijs, vasteKostenJaar;
+          <div class="field-row">
+            <label for="input-afname" class="mono-label" style="margin:0">Huidige stroomafname (kWh/jr)</label>
+            <div class="field-controls">
+              <input type="range" id="slider-afname" class="range-input" min="1000" max="10000" step="50" value="5239" oninput="syncAfnameFromSlider(this.value)">
+              <input type="number" id="input-afname" class="num-input" min="500" max="15000" step="1" value="5239" oninput="syncAfnameFromNumber(this.value)">
+            </div>
+          </div>
 
-    if (contract === "vast") {
-        stroomPrijsInkoop = 0.2789; 
-        stroomPrijsTeruglever = 0.0273; 
-        gasPrijs = 1.5069;
-        vasteKostenJaar = (9.49 + 7.49) * 12; 
-    } else {
-        stroomPrijsInkoop = 0.2781;
-        stroomPrijsTeruglever = 0.0489;
-        gasPrijs = 1.4679;
-        vasteKostenJaar = (6.05 + 6.05) * 12; 
-    }
+          <div class="field-row">
+            <label for="input-terug" class="mono-label" style="margin:0">Huidige teruglevering zonnepanelen (kWh/jr)</label>
+            <div class="field-controls">
+              <input type="range" id="slider-terug" class="range-input" min="0" max="8000" step="50" value="3740" oninput="syncTerugFromSlider(this.value)">
+              <input type="number" id="input-terug" class="num-input" min="0" max="12000" step="1" value="3740" oninput="syncTerugFromNumber(this.value)">
+            </div>
+          </div>
 
-    if (aircoAan) {
-        jaarVerbruikGas = jaarVerbruikGas * 0.30; 
-        jaarVerbruikStroom += 1400; 
-    }
+          <div class="field-row">
+            <label for="input-gas" class="mono-label" style="margin:0">Huidig gasverbruik (m³/jr)</label>
+            <div class="field-controls">
+              <input type="range" id="slider-gas" class="range-input" min="200" max="2500" step="5" value="695" oninput="syncGasFromSlider(this.value)">
+              <input type="number" id="input-gas" class="num-input" min="0" max="4000" step="1" value="695" oninput="syncGasFromNumber(this.value)">
+            </div>
+          </div>
+        </div>
 
-    let gasKosten = (jaarVerbruikGas * gasPrijs);
+        <div class="notice-strip" id="live-insight-strip">
+          Welkomstkorting is conform instelling op € 0,00 gezet.
+        </div>
+      </aside>
 
-    let accuCapaciteit = 0;
-    if (accuOptie === "1") accuCapaciteit = 1.92;
-    if (accuOptie === "3") accuCapaciteit = 5.76;
+      <!-- Right: Outputs, Charts & Tables -->
+      <div class="results-column">
+        <!-- Charts Row -->
+        <section class="charts-grid" aria-label="Grafieken">
+          <!-- Chart 1: Kostenopbouw & Contractvergelijking -->
+          <div class="panel-layer">
+            <div class="chart-header">
+              <div>
+                <h2 class="chart-title">Jaarrekening: Vast vs. Dynamisch &amp; Referentie</h2>
+                <div class="chart-unit">Euro per jaar (€/jr incl. 21% BTW, € 0 korting)</div>
+              </div>
+              <span class="tag" id="chart-airco-badge">Airco: UIT</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-costs"></canvas>
+            </div>
+          </div>
 
-    let efficiëntieFactor = 1.0;
-    if (accuCapaciteit > 0) {
-        if (aircoAan) {
-            efficiëntieFactor = (hubOptie === "2400") ? 1.45 : 0.85;
-        } else {
-            efficiëntieFactor = (hubOptie === "2400") ? 1.15 : 0.90;
-        }
-    }
+          <!-- Chart 2: 24-Uurs Energieprofiel -->
+          <div class="panel-layer">
+            <div class="chart-header">
+              <div>
+                <h2 class="chart-title">24-Uurs Energie- &amp; Accuprofiel</h2>
+                <div class="chart-unit" id="profile-chart-unit">Vermogen per uur (kW) · 800W Hub</div>
+              </div>
+            </div>
+            <div class="tab-row" role="tablist" aria-label="Seizoen energieprofiel">
+              <button type="button" role="tab" id="tab-winter" class="tab-btn is-active" aria-selected="true" onclick="selectSeason('winter')">Winterdag (Airco &amp; Uurladen)</button>
+              <button type="button" role="tab" id="tab-summer" class="tab-btn" aria-selected="false" onclick="selectSeason('summer')">Zomerdag (100% Zon)</button>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-profile"></canvas>
+            </div>
+          </div>
+        </section>
 
-    let jaarlijkseAccuOpbrengstKwh = 0;
-    let dynamischeUurWinst = 0;
+        <!-- Detailed Annual Cost Breakdown Table -->
+        <section class="panel-layer" aria-label="Specificatie jaarrekening">
+          <div class="section-head">
+            <h2 class="section-title">Volledige Specificatie Jaarrekening (2027 Tariefstructuur)</h2>
+            <span class="mono-label" style="margin:0" id="breakdown-subtitle">Vast 3-jarig vs. Dynamisch</span>
+          </div>
 
-    if (accuCapaciteit > 0) {
-        jaarlijkseAccuOpbrengstKwh = (accuCapaciteit * 180) * efficiëntieFactor;
-        
-        if (contract === "dynamisch") {
-            let prijsVerschilPiekDal = 0.218; 
-            let aantalVolleLadingenPerJaar = (hubOptie === "2400") ? 250 : 160; 
-            dynamischeUurWinst = (accuCapaciteit * aantalVolleLadingenPerJaar) * prijsVerschilPiekDal;
-        }
-    }
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th>Kostenpost / Onderdeel</th>
+                  <th class="num">Referentie (0 accu, 0 airco)</th>
+                  <th class="num">Gekozen Configuratie</th>
+                  <th class="num">Verschil</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-tbody">
+                <!-- Populated live by JS -->
+              </tbody>
+              <tfoot id="breakdown-tfoot">
+                <!-- Populated live by JS -->
+              </tfoot>
+            </table>
+          </div>
+        </section>
 
-    let directEigenVerbruik = Math.min(jaarVerbruikStroom, jaarlijkseAccuOpbrengstKwh);
-    let resterendeInkoopStroom = Math.max(0, jaarVerbruikStroom - directEigenVerbruik);
-    let overgeblevenTeruglevering = Math.max(0, jaarOpwek - (directEigenVerbruik * 0.5));
+        <!-- Full 8-Configuration Comparison Table (800W vs 2400W, 0x-3x Extra) -->
+        <section class="panel-layer" aria-label="Vergelijking alle hub- en accucombinaties">
+          <div class="section-head">
+            <h2 class="section-title">Matrix: Hub Vermogen (800W vs. 2400W) &amp; Extra Accu's (0x t/m 3x)</h2>
+            <span class="mono-label" style="margin:0" id="matrix-mode-label">Live bij huidige schakelaars</span>
+          </div>
 
-    let stroomKostenInkoop = (resterendeInkoopStroom * stroomPrijsInkoop) - dynamischeUurWinst;
-    let stroomOpbrengstTeruglever = overgeblevenTeruglevering * stroomPrijsTeruglever;
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th>Configuratie (klik om te selecteren)</th>
+                  <th class="num">Capaciteit</th>
+                  <th class="num">Hardware</th>
+                  <th class="num">Zon-opslag</th>
+                  <th class="num">Accu-besparing</th>
+                  <th class="num">Jaarrekening</th>
+                  <th class="num">Terugverdientijd</th>
+                </tr>
+              </thead>
+              <tbody id="matrix-tbody">
+                <!-- Populated live by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
 
-    let nettoStroomKosten = stroomKostenInkoop - stroomOpbrengstTeruglever;
-    let totaleKostenPakket = nettoStroomKosten + gasKosten + vasteKostenJaar;
-    let totaleKostenMaand = totaleKostenPakket / 12;
+    <!-- Sources & Methodology -->
+    <footer class="sources-footer">
+      <div>
+        <h3>Exacte Brongegevens &amp; Tarieven</h3>
+        <ul>
+          <li><strong>Budget Energie Vast 3-jarig (26-11-2026):</strong> Stroom € 0,2802/kWh, gas € 1,6161/m³, teruglevering € 0,0700/kWh minus € 0,0450/kWh terugleverkosten (netto € 0,0250/kWh), vastrecht € 215,76/jaar.</li>
+          <li><strong>Budget Energie Dynamisch (25-11-2026):</strong> Stroom verwacht € 0,3486/kWh, gas € 1,7255/m³, teruglevering € 0,0631/kWh (€ 0 terugleverkosten), vastrecht € 143,76/jaar.</li>
+          <li><strong>Overheid &amp; Liander:</strong> Netbeheer stroom € 478,04 + gas € 266,62 = € 744,66/jr; vermindering energiebelasting −€ 628,96/jr; welkomstkorting € 0,00.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Rekenmodel Airco (COP 1:4) &amp; Batterij</h3>
+        <ul>
+          <li><strong>Verwarmen met airco:</strong> Vervangt 70% van het gasverbruik (1 m³ aardgas = 8,8 kWh nuttige warmte) door elektrische warmtepomp-verwarming met COP 4,0 (= 2,2 kWh stroom per bespaarde m³ gas).</li>
+          <li><strong>Hub 800W vs 2400W:</strong> 800 Plus dekt basislast en lichte verbruikers; 2400 dekt zwaardere pieken (koken, airco-opwarmpiek) en laadt sneller in goedkope dynamische uren.</li>
+          <li><strong>Zero-feed-in (Vast):</strong> Blokkeert teruglevering na volle accu, waardoor zowel € 0,0450/kWh terugleverkosten als € 0,0700/kWh terugleververgoeding vervallen.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Hardware &amp; Woningprofiel</h3>
+        <ul>
+          <li><strong>Zendure Solarflow 800 Plus:</strong> € 549 (1,92 kWh), extra module +1,92 kWh à € 519 (max 3x = 7,68 kWh / € 2.106).</li>
+          <li><strong>Zendure Solarflow 2400:</strong> € 949 (2,88 kWh), extra module +2,88 kWh à € 600 (max 3x = 11,52 kWh / € 2.749).</li>
+          <li><strong>Bronnen:</strong> Budget Energie Jaarnota 2025 (#1000068290786), Budget Vast &amp; Dynamisch prijsopbouw nov 2026, Overzicht EV/Zonnepanelen/Home Assistant &amp; Mitsubishi Triple Airco (OF2025-24817).</li>
+        </ul>
+      </div>
+    </footer>
+  </div>
 
-    boxJaar.innerHTML = "Totale Energierekening: € " + totaleKostenPakket.toFixed(0) + " / jaar";
-    boxMaand.innerHTML = "Gemiddeld per maand: € " + totaleKostenMaand.toFixed(0) + " / maand";
+  <api-shim></api-shim>
 
-    let tekst = "";
-    if (hubOptie === "800") {
-        tekst += "⚠️ **800W Limiet Actief:** Om 18:00 uur bij het koken/stoken vraagt het huis 2.500W+. De 800W hub geeft maximaal 800 Watt af. De overige 1.700W+ koop je 's avonds duur in van het net!";
-    } else {
-        tekst += "⚡ **2400W Hub Actief:** De Solarflow 2400 kan tot 2.400 Watt direct uit de batterij drukken, waardoor je de avondpiek wél volledig opvangt uit je opslag!";
-    }
+  <script>
+    (function () {
+      'use strict';
 
-    explanationBox.innerHTML = tekst;
-
-    breakdownBox.innerHTML = `
-        <div style="display:flex; justify-content:space-between;"><span>Gas (${jaarVerbruikGas.toFixed(0)} m³ @ €${gasPrijs.toFixed(2)}):</span><span>€ ${gasKosten.toFixed(0)}</span></div>
-        <div style="display:flex; justify-content:space-between;"><span>Stroom Inkoop (Inclusief uur-winst):</span><span>€ ${stroomKostenInkoop.toFixed(0)}</span></div>
-        <div style="display:flex; justify-content:space-between;"><span>Stroom Terugleververgoeding:</span><span>-€ ${stroomOpbrengstTeruglever.toFixed(0)}</span></div>
-        <div style="display:flex; justify-content:space-between;"><span>Vaste leveringskosten:</span><span>+€ ${vasteKostenJaar.toFixed(0)}</span></div>
-        <div style="display:flex; justify-content:space-between; font-weight:bold; margin-top:5px; border-top:1px solid #444; padding-top:5px;"><span>Totaal (Gas + Stroom + Vaste kosten):</span><span>€ ${totaleKostenPakket.toFixed(0)} / jaar</span></div>
-    `;
-
-    updateGrafiek(aircoAan, accuCapaciteit, hubOptie, contract);
-}
-
-function updateGrafiek(aircoAan, accuCapaciteit, hubOptie, contract) {
-    const seizoen = document.querySelector('input[name="seizoen"]:checked').value;
-    const uren = ['00:00','02:00','04:00','06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00','23:00'];
-    
-    let opwekData = [];
-    let verbruikData = [];
-    
-    // HARDING LOGICA: Bepaal de keiharde hub-limiet (800W of 2400W)
-    const maxHubWatt = (hubOptie === "2400") ? 2400 : 800;
-    let accuInzetData = [];
-    let resterendeAccuKwh = accuCapaciteit;
-
-    if (seizoen === "zomer") {
-        opwekData = [0, 0, 0, 0, 500, 2200, 3400, 3600, 2800, 1200, 100, 0, 0];
-        // Inductiekookpiek om 18:00 uur ingesteld op 2.500 Watt
-        verbruikData = [200, 200, 200, 300, 400, 500, 600, 500, 600, 2500, 800, 300, 200]; 
-
-        for (let i = 0; i < uren.length; i++) {
-            let opwek = opwekData[i];
-            let vraag = verbruikData[i];
-            
-            if (opwek > vraag) {
-                accuInzetData.push(0); 
-                if (accuCapaciteit > 0) resterendeAccuKwh = Math.min(accuCapaciteit, resterendeAccuKwh + 1.2);
-            } else {
-                let behoefte = vraag - opwek;
-                if (resterendeAccuKwh > 0 && accuCapaciteit > 0) {
-                    // CAPPED OP MAX HUB WATT
-                    let levering = Math.min(behoefte, maxHubWatt);
-                    resterendeAccuKwh = Math.max(0, resterendeAccuKwh - (levering * 2 / 1000));
-                    accuInzetData.push(Math.round(levering));
-                } else {
-                    accuInzetData.push(0);
-                }
-            }
-        }
-    } else {
-        // WINTER
-        opwekData = [0, 0, 0, 0, 50, 300, 600, 700, 400, 50, 0, 0, 0];
-        verbruikData = aircoAan 
-            ? [600, 600, 500, 700, 1100, 1300, 1200, 1100, 1500, 3500, 2600, 1200, 800]
-            : [300, 300, 300, 400, 600, 800, 800, 700, 900, 2500, 1500, 600, 400]; // Kookpiek van 2500W om 18:00
-
-        let nachtGeladen = (contract === "dynamisch" && accuCapaciteit > 0);
-        if (nachtGeladen) resterendeAccuKwh = accuCapaciteit; 
-
-        for (let i = 0; i < uren.length; i++) {
-            let opwek = opwekData[i];
-            let vraag = verbruikData[i];
-            let behoefte = vraag - opwek;
-
-            if (resterendeAccuKwh > 0 && accuCapaciteit > 0 && behoefte > 0) {
-                // CAPPED OP MAX HUB WATT
-                let levering = Math.min(behoefte, maxHubWatt);
-                
-                // Trek af van acculading
-                resterendeAccuKwh = Math.max(0, resterendeAccuKwh - (levering * 2 / 1000));
-                
-                if (resterendeAccuKwh === 0 && accuCapaciteit < 3) {
-                    levering = levering * 0.2; 
-                }
-                
-                accuInzetData.push(Math.round(levering));
-            } else {
-                accuInzetData.push(0);
-            }
-        }
-    }
-
-    const ctx = document.getElementById('energieGrafiek').getContext('2d');
-    if (myChart) myChart.destroy(); 
-
-    myChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: uren,
-            datasets: [
-                {
-                    label: '☀️ Zonne-opwek (Watt)',
-                    data: opwekData,
-                    borderColor: '#ffeb3b',
-                    backgroundColor: 'rgba(255, 235, 59, 0.15)',
-                    fill: true,
-                    tension: 0.4
-                },
-                {
-                    label: '🏠 Huisverbruik (Watt)',
-                    data: verbruikData,
-                    borderColor: '#f44336',
-                    backgroundColor: 'rgba(244, 67, 54, 0.05)',
-                    borderDash: [5, 5],
-                    fill: false,
-                    tension: 0.3
-                },
-                {
-                    label: '🔋 Uit Accu Geleverd (Watt)',
-                    data: accuInzetData,
-                    borderColor: '#4caf50',
-                    backgroundColor: 'rgba(76, 175, 80, 0.35)',
-                    fill: true,
-                    tension: 0.2
-                }
-            ]
+      // --- Exact Source Constants ---
+      var TARIFFS = {
+        vast: {
+          name: 'Vast 3-jarig',
+          elecImport: 0.2802,      // €/kWh incl BTW & EB
+          elecFeedIn: 0.0700,      // €/kWh bruto vanaf 1-1-2027
+          elecFeedInFee: 0.0450,   // €/kWh terugleverkosten
+          gas: 1.6161,             // €/m³ incl BTW & EB
+          fixedSupply: 215.76      // €/jr (€ 8,99/mnd stroom + € 8,99/mnd gas)
         },
-        options: {
+        dynamisch: {
+          name: 'Dynamisch',
+          elecImport: 0.3486,      // €/kWh verwacht all-in
+          elecFeedIn: 0.0631,      // €/kWh zonder saldering
+          elecFeedInFee: 0.0000,   // €/kWh geen terugleverkosten
+          gas: 1.7255,             // €/m³ verwacht all-in
+          fixedSupply: 143.76      // €/jr (€ 5,99/mnd stroom + € 5,99/mnd gas)
+        },
+        lianderElec: 478.04,       // €/jr netbeheer stroom
+        lianderGas: 266.62,        // €/jr netbeheer gas
+        taxReduction: 628.96,      // €/jr vermindering energiebelasting
+        welcomeDiscount: 0.00      // € 0,00 expliciet uitgesloten
+      };
+
+      var HARDWARE = {
+        800: {
+          id: 800,
+          label: 'Zendure Solarflow 800 Plus (800W)',
+          shortLabel: '800 Plus (800W)',
+          watts: 800,
+          basePrice: 549,
+          baseCap: 1.92,
+          extraCap: 1.92,
+          extraPrice: 519,
+          maxEveningDischargeKwh: 4.1,
+          winterArbitrageSpread: 0.105, // €/kWh netto winst na 10% omvormverlies
+          solarCaptureFactor: 0.62
+        },
+        2400: {
+          id: 2400,
+          label: 'Zendure Solarflow 2400 (2400W)',
+          shortLabel: '2400 (2400W)',
+          watts: 2400,
+          basePrice: 949,
+          baseCap: 2.88,
+          extraCap: 2.88,
+          extraPrice: 600,
+          maxEveningDischargeKwh: 9.8,
+          winterArbitrageSpread: 0.125, // €/kWh hogere spread door sneller volladen in laagste uur
+          solarCaptureFactor: 0.88
+        }
+      };
+
+      var PRESETS = {
+        jaarnota: {
+          name: 'Jaarnota 2025',
+          afname: 5239,
+          terug: 3740,
+          gas: 695
+        },
+        budget: {
+          name: 'Budget 2027',
+          afname: 3700,
+          terug: 5100,
+          gas: 1400
+        }
+      };
+
+      var DEFAULT_STATE = {
+        hub: 800,
+        extra: 0,
+        contract: 'vast',
+        airco: false,
+        zeroFeedIn: false,
+        preset: 'jaarnota',
+        afname: 5239,
+        terug: 3740,
+        gas: 695,
+        season: 'winter'
+      };
+
+      var state = Object.assign({}, DEFAULT_STATE);
+      var costChart = null;
+      var profileChart = null;
+
+      // --- Formatting Helpers ---
+      function fmtEuro(val, decimals) {
+        var d = typeof decimals === 'number' ? decimals : 0;
+        var abs = Math.abs(val);
+        var formatted = abs.toLocaleString('nl-NL', {
+          minimumFractionDigits: d,
+          maximumFractionDigits: d
+        });
+        return (val < -0.005 ? '−€ ' : '€ ') + formatted;
+      }
+
+      function fmtNum(val, decimals) {
+        var d = typeof decimals === 'number' ? decimals : 0;
+        return Number(val).toLocaleString('nl-NL', {
+          minimumFractionDigits: d,
+          maximumFractionDigits: d
+        });
+      }
+
+      function getCssVar(name) {
+        var val = getComputedStyle(document.documentElement).getPropertyValue(name);
+        return val ? val.trim() : '';
+      }
+
+      // --- Core Physics & Financial Engine ---
+      function computeScenario(cfg) {
+        var hubSpec = HARDWARE[cfg.hub] || HARDWARE[800];
+        var extraCount = Math.max(0, Math.min(3, Number(cfg.extra) || 0));
+        var totalCap = Number((hubSpec.baseCap + extraCount * hubSpec.extraCap).toFixed(2));
+        var hardwareCost = hubSpec.basePrice + extraCount * hubSpec.extraPrice;
+        var tariff = TARIFFS[cfg.contract] || TARIFFS.vast;
+
+        var baseAfname = Math.max(0, Number(cfg.afname) || 0);
+        var baseTerug = Math.max(0, Number(cfg.terug) || 0);
+        var baseGas = Math.max(0, Number(cfg.gas) || 0);
+
+        // 1. Verwarmen met airco (70% gasbesparing, COP 1:4 bij 8,8 kWh nuttige warmte per m³ gas)
+        var gasSavedM3 = cfg.airco ? baseGas * 0.70 : 0;
+        var finalGasM3 = baseGas - gasSavedM3;
+        var heatReplacedKwh = gasSavedM3 * 8.8;
+        var extraAircoElecTotal = heatReplacedKwh / 4.0; // COP 1:4 (= 2,2 kWh/m³)
+
+        // Deel van voor-/najaars-aircovraag (max 12% indien zon aanwezig) verbruikt directe teruglevering
+        var directSolarForAirco = cfg.airco ? Math.min(baseTerug * 0.25, extraAircoElecTotal * 0.12) : 0;
+        var aircoGridImportBeforeBattery = extraAircoElecTotal - directSolarForAirco;
+
+        var grossAfname = baseAfname + aircoGridImportBeforeBattery;
+        var grossTerug = Math.max(0, baseTerug - directSolarForAirco);
+
+        // 2. Batterij-simulatie: eigen zonnestroom opslaan (ca. 235 effectieve zonnedagen)
+        var effectiveSolarOut = 0;
+        var solarChargeIn = 0;
+        if (totalCap > 0 && grossTerug > 0 && grossAfname > 0) {
+          var usableDailyCap = Math.min(totalCap, hubSpec.maxEveningDischargeKwh);
+          // Hogere vraag (door bijv. airco in voor/najaar) verhoogt de benuttingsgraad van de accu
+          var demandBoost = cfg.airco ? 1.12 : 1.00;
+          var potentialSolarOut = usableDailyCap * 225 * (0.68 + 0.32 * hubSpec.solarCaptureFactor) * demandBoost;
+          // Diminishing returns bij grotere capaciteit
+          var saturation = 1 - Math.min(0.28, Math.max(0, (totalCap - 2.5) * 0.025));
+          potentialSolarOut = potentialSolarOut * saturation;
+
+          var maxPossibleFromSolar = grossTerug * 0.90 * 0.85; // max 85% van overschot afvangbaar (seizoensmismatch)
+          var maxPossibleToOffset = grossAfname * 0.78;
+          effectiveSolarOut = Math.max(0, Math.min(potentialSolarOut, maxPossibleFromSolar, maxPossibleToOffset));
+          solarChargeIn = effectiveSolarOut / 0.90; // 10% laad/ontlaadverlies
+        }
+
+        var netAfnameAfterSolar = Math.max(0, grossAfname - effectiveSolarOut);
+        var netTerugAfterSolar = Math.max(0, grossTerug - solarChargeIn);
+
+        // 3. Slim uurladen in de winter (alleen bij Dynamisch + batterij > 0)
+        var winterShiftedKwh = 0;
+        var winterArbitrageSavings = 0;
+        if (cfg.contract === 'dynamisch' && totalCap > 0) {
+          var winterDays = 120;
+          var winterUtilization = cfg.airco ? 0.96 : 0.75; // Met airco is winterlast hoog -> volledige benutting
+          var usableWinterDaily = Math.min(totalCap * 0.90, hubSpec.maxEveningDischargeKwh);
+          var rawWinterShift = usableWinterDaily * winterDays * winterUtilization;
+          winterShiftedKwh = Math.min(rawWinterShift, netAfnameAfterSolar * 0.65);
+          winterArbitrageSavings = winterShiftedKwh * hubSpec.winterArbitrageSpread;
+        }
+
+        // 4. Zero-feed-in (alleen bij Vast contract)
+        var zeroFeedInActive = (cfg.contract === 'vast' && cfg.zeroFeedIn === true);
+        var billedTerug = zeroFeedInActive ? 0 : netTerugAfterSolar;
+
+        // 5. Euro-berekening
+        var elecImportCost = netAfnameAfterSolar * tariff.elecImport - winterArbitrageSavings;
+        var feedInCredit = billedTerug * tariff.elecFeedIn;
+        var feedInFeeCost = billedTerug * tariff.elecFeedInFee;
+        var netElecCost = elecImportCost - feedInCredit + feedInFeeCost;
+        var gasCost = finalGasM3 * tariff.gas;
+
+        var fixedTotal = tariff.fixedSupply + TARIFFS.lianderElec + TARIFFS.lianderGas - TARIFFS.taxReduction;
+        var totalBill = netElecCost + gasCost + fixedTotal - TARIFFS.welcomeDiscount;
+
+        return {
+          hubSpec: hubSpec,
+          extraCount: extraCount,
+          totalCap: totalCap,
+          hardwareCost: hardwareCost,
+          tariff: tariff,
+          baseAfname: baseAfname,
+          baseTerug: baseTerug,
+          baseGas: baseGas,
+          gasSavedM3: gasSavedM3,
+          finalGasM3: finalGasM3,
+          extraAircoElecTotal: extraAircoElecTotal,
+          grossAfname: grossAfname,
+          grossTerug: grossTerug,
+          effectiveSolarOut: effectiveSolarOut,
+          solarChargeIn: solarChargeIn,
+          netAfname: netAfnameAfterSolar,
+          billedTerug: billedTerug,
+          unbilledTerug: netTerugAfterSolar,
+          zeroFeedInActive: zeroFeedInActive,
+          winterShiftedKwh: winterShiftedKwh,
+          winterArbitrageSavings: winterArbitrageSavings,
+          elecImportCost: elecImportCost,
+          feedInCredit: feedInCredit,
+          feedInFeeCost: feedInFeeCost,
+          netElecCost: netElecCost,
+          gasCost: gasCost,
+          fixedTotal: fixedTotal,
+          totalBill: totalBill
+        };
+      }
+
+      // Compute 0-battery baseline for accurate Battery ROI & Total Savings decomposition
+      function computeReference(contract, aircoOn) {
+        var tariff = TARIFFS[contract] || TARIFFS.vast;
+        var baseAfname = Math.max(0, Number(state.afname) || 0);
+        var baseTerug = Math.max(0, Number(state.terug) || 0);
+        var baseGas = Math.max(0, Number(state.gas) || 0);
+
+        var gasSavedM3 = aircoOn ? baseGas * 0.70 : 0;
+        var finalGasM3 = baseGas - gasSavedM3;
+        var extraAircoElecTotal = (gasSavedM3 * 8.8) / 4.0;
+        var directSolarForAirco = aircoOn ? Math.min(baseTerug * 0.25, extraAircoElecTotal * 0.12) : 0;
+
+        var netAfname = baseAfname + (extraAircoElecTotal - directSolarForAirco);
+        var billedTerug = Math.max(0, baseTerug - directSolarForAirco);
+
+        var elecImportCost = netAfname * tariff.elecImport;
+        var feedInCredit = billedTerug * tariff.elecFeedIn;
+        var feedInFeeCost = billedTerug * tariff.elecFeedInFee;
+        var netElecCost = elecImportCost - feedInCredit + feedInFeeCost;
+        var gasCost = finalGasM3 * tariff.gas;
+        var fixedTotal = tariff.fixedSupply + TARIFFS.lianderElec + TARIFFS.lianderGas - TARIFFS.taxReduction;
+        var totalBill = netElecCost + gasCost + fixedTotal;
+
+        return {
+          netAfname: netAfname,
+          billedTerug: billedTerug,
+          finalGasM3: finalGasM3,
+          gasSavedM3: gasSavedM3,
+          extraAircoElecTotal: extraAircoElecTotal,
+          elecImportCost: elecImportCost,
+          feedInCredit: feedInCredit,
+          feedInFeeCost: feedInFeeCost,
+          netElecCost: netElecCost,
+          gasCost: gasCost,
+          fixedTotal: fixedTotal,
+          totalBill: totalBill
+        };
+      }
+
+      // --- Hourly Profile Generator for Chart 2 ---
+      function buildHourlyProfile(res) {
+        var hours = [];
+        var loadKw = [];
+        var solarKw = [];
+        var batteryKw = []; // positive = ontladen naar huis, negative = laden
+
+        var hubMaxKw = res.hubSpec.watts / 1000;
+        var cap = res.totalCap;
+        var isWinter = state.season === 'winter';
+
+        // Realistic 24h shapes for George Gershwinstraat 102
+        var baseLoadShape = [
+          0.32, 0.28, 0.26, 0.25, 0.26, 0.30,
+          0.45, 0.85, 0.72, 0.55, 0.50, 0.52,
+          0.58, 0.52, 0.50, 0.60, 0.92, 1.85,
+          2.10, 1.55, 1.15, 0.85, 0.58, 0.40
+        ];
+        var aircoShape = [
+          0.45, 0.40, 0.38, 0.38, 0.42, 0.65,
+          1.15, 1.25, 0.95, 0.75, 0.65, 0.60,
+          0.60, 0.62, 0.70, 0.90, 1.25, 1.45,
+          1.35, 1.15, 0.95, 0.75, 0.60, 0.50
+        ];
+        var solarShapeSummer = [
+          0, 0, 0, 0, 0, 0.15,
+          0.55, 1.20, 1.95, 2.75, 3.30, 3.65,
+          3.80, 3.60, 3.15, 2.50, 1.75, 1.05,
+          0.45, 0.10, 0, 0, 0, 0
+        ];
+        var solarShapeWinter = [
+          0, 0, 0, 0, 0, 0,
+          0, 0, 0.08, 0.25, 0.42, 0.55,
+          0.58, 0.50, 0.35, 0.15, 0, 0,
+          0, 0, 0, 0, 0, 0
+        ];
+
+        var soc = cap * 0.25;
+        for (var h = 0; h < 24; h++) {
+          hours.push((h < 10 ? '0' : '') + h + ':00');
+          var load = baseLoadShape[h] + (state.airco ? aircoShape[h] * (isWinter ? 1.0 : 0.15) : 0);
+          var sol = isWinter ? solarShapeWinter[h] : solarShapeSummer[h];
+          var bat = 0;
+
+          if (!isWinter) {
+            // Summer: charge from solar surplus, discharge in evening/night capped by hubMaxKw
+            var surplus = sol - load;
+            if (surplus > 0 && soc < cap) {
+              var charge = Math.min(surplus, hubMaxKw, cap - soc);
+              soc += charge;
+              bat = -charge;
+            } else if (surplus < 0 && soc > 0.1) {
+              var need = -surplus;
+              var dis = Math.min(need, hubMaxKw, soc - 0.1);
+              soc -= dis;
+              bat = dis;
+            }
+          } else {
+            // Winter: if Dynamisch -> charge in cheap night hours (01-05) & afternoon dip (13-15), discharge in peak (07-09 & 17-21)
+            if (state.contract === 'dynamisch') {
+              if ((h >= 1 && h <= 4) && soc < cap * 0.95) {
+                var wCharge = Math.min(hubMaxKw, cap * 0.95 - soc);
+                soc += wCharge;
+                bat = -wCharge;
+              } else if ((h >= 13 && h <= 14) && soc < cap * 0.90) {
+                var aCharge = Math.min(hubMaxKw * 0.7, cap * 0.90 - soc);
+                soc += aCharge;
+                bat = -aCharge;
+              } else if (((h >= 7 && h <= 9) || (h >= 17 && h <= 21)) && soc > 0.1) {
+                var wDis = Math.min(load - sol, hubMaxKw, soc - 0.1);
+                if (wDis > 0) {
+                  soc -= wDis;
+                  bat = wDis;
+                }
+              }
+            } else {
+              // Vast winter: minimal solar only
+              var wSurplus = sol - load;
+              if (wSurplus > 0 && soc < cap) {
+                var wc = Math.min(wSurplus, hubMaxKw, cap - soc);
+                soc += wc;
+                bat = -wc;
+              } else if (wSurplus < 0 && soc > 0.1) {
+                var wd = Math.min(-wSurplus, hubMaxKw, soc - 0.1);
+                soc -= wd;
+                bat = wd;
+              }
+            }
+          }
+
+          loadKw.push(Number(load.toFixed(2)));
+          solarKw.push(Number(sol.toFixed(2)));
+          batteryKw.push(Number(bat.toFixed(2)));
+        }
+
+        return {
+          hours: hours,
+          loadKw: loadKw,
+          solarKw: solarKw,
+          batteryKw: batteryKw
+        };
+      }
+
+      // --- Master UI Update ---
+      function recalculateAll() {
+        var current = computeScenario(state);
+        var refNoAccuNoAirco = computeReference(state.contract, false);
+        var refNoAccuSameAirco = computeReference(state.contract, state.airco);
+
+        var vastComparison = computeScenario(Object.assign({}, state, { contract: 'vast' }));
+        var dynComparison = computeScenario(Object.assign({}, state, { contract: 'dynamisch' }));
+
+        var accuSaving = refNoAccuSameAirco.totalBill - current.totalBill;
+        var aircoSaving = refNoAccuNoAirco.totalBill - refNoAccuSameAirco.totalBill;
+        var totalSaving = refNoAccuNoAirco.totalBill - current.totalBill;
+        var paybackYears = accuSaving > 1 ? current.hardwareCost / accuSaving : null;
+
+        // 1. Update Controls State & Labels
+        updateControlDOM(current);
+
+        // 2. Update KPI Cards
+        var kpiBill = document.getElementById('kpi-total-bill');
+        if (kpiBill) kpiBill.textContent = fmtEuro(current.totalBill, 0);
+
+        var kpiMonthly = document.getElementById('kpi-monthly-bill');
+        if (kpiMonthly) kpiMonthly.textContent = fmtEuro(current.totalBill / 12, 2) + ' / maand';
+
+        var kpiDelta = document.getElementById('kpi-bill-delta');
+        if (kpiDelta) {
+          if (totalSaving >= 0) {
+            kpiDelta.className = 'delta-positive';
+            kpiDelta.textContent = fmtEuro(totalSaving, 0) + ' goedkoper dan referentie';
+          } else {
+            kpiDelta.className = 'delta-negative';
+            kpiDelta.textContent = '+' + fmtEuro(Math.abs(totalSaving), 0) + ' duurder dan referentie';
+          }
+        }
+
+        var kpiContractTag = document.getElementById('kpi-contract-tag');
+        if (kpiContractTag) kpiContractTag.textContent = current.tariff.name;
+
+        var kpiAircoTag = document.getElementById('kpi-airco-tag');
+        if (kpiAircoTag) {
+          kpiAircoTag.textContent = state.airco ? 'Airco AAN (−70% gas)' : 'Airco UIT';
+          kpiAircoTag.className = state.airco ? 'tag tag-positive' : 'tag tag-neutral';
+        }
+
+        var kpiTotalSaving = document.getElementById('kpi-total-saving');
+        if (kpiTotalSaving) kpiTotalSaving.textContent = fmtEuro(totalSaving, 0) + '/jr';
+
+        var kpiSavingSplit = document.getElementById('kpi-saving-split');
+        if (kpiSavingSplit) {
+          kpiSavingSplit.textContent = 'Accu: ' + fmtEuro(accuSaving, 0) + ' · Airco COP 1:4: ' + fmtEuro(aircoSaving, 0);
+        }
+
+        var kpiCapTag = document.getElementById('kpi-cap-tag');
+        if (kpiCapTag) kpiCapTag.textContent = fmtNum(current.totalCap, 2) + ' kWh · ' + current.hubSpec.watts + 'W';
+
+        var kpiPayback = document.getElementById('kpi-payback');
+        if (kpiPayback) {
+          kpiPayback.textContent = paybackYears !== null ? fmtNum(paybackYears, 1) + ' jaar' : 'Niet rendabel';
+        }
+
+        var kpiInvSub = document.getElementById('kpi-investment-sub');
+        if (kpiInvSub) {
+          kpiInvSub.textContent = 'Hardware: ' + fmtEuro(current.hardwareCost, 0) + ' · Accu-besparing: ' + fmtEuro(accuSaving, 0) + '/jr';
+        }
+
+        var kpiGasTag = document.getElementById('kpi-gas-tag');
+        if (kpiGasTag) {
+          kpiGasTag.textContent = fmtNum(current.finalGasM3, 0) + ' m³ gas';
+          kpiGasTag.className = state.airco ? 'tag tag-positive' : 'tag tag-neutral';
+        }
+
+        var kpiNetKwh = document.getElementById('kpi-net-kwh');
+        if (kpiNetKwh) kpiNetKwh.textContent = fmtNum(current.netAfname, 0) + ' kWh';
+
+        var kpiEnergySub = document.getElementById('kpi-energy-sub');
+        if (kpiEnergySub) {
+          var terugText = current.zeroFeedInActive
+            ? '0 kWh (Zero-feed-in)'
+            : fmtNum(current.billedTerug, 0) + ' kWh';
+          kpiEnergySub.textContent = 'Teruglevering: ' + terugText + ' · Gas: ' + fmtNum(current.finalGasM3, 0) + ' m³';
+        }
+
+        // 3. Update Insight Strip
+        var strip = document.getElementById('live-insight-strip');
+        if (strip) {
+          if (state.airco) {
+            strip.className = 'notice-strip is-positive';
+            strip.textContent = 'Airco-verwarming AAN: −' + fmtNum(current.gasSavedM3, 0) + ' m³ gas (−70%), +' +
+              fmtNum(current.extraAircoElecTotal, 0) + ' kWh stroom (COP 1:4). Netto aircovoordeel: ' +
+              fmtEuro(aircoSaving, 0) + '/jr. Welkomstkorting: € 0,00.';
+          } else if (current.zeroFeedInActive) {
+            strip.className = 'notice-strip is-warning';
+            strip.textContent = 'Zero-feed-in actief: ' + fmtNum(current.unbilledTerug, 0) + ' kWh teruglevering geblokkeerd. Let op: bij 2027-tarief is netto teruglevering € +0,0250/kWh (€ 0,0700 − € 0,0450).';
+          } else {
+            strip.className = 'notice-strip';
+            strip.textContent = 'Welkomstkorting is € 0,00 (uitgesloten). Zet "Verwarmen met airco" AAN voor het directe effect van 70% gasbesparing op jaarrekening en terugverdientijd.';
+          }
+        }
+
+        // 4. Update Breakdown Table
+        renderBreakdownTable(refNoAccuNoAirco, current);
+
+        // 5. Update 8-Row Matrix Table
+        renderMatrixTable();
+
+        // 6. Update Charts
+        renderCostChart(refNoAccuNoAirco, vastComparison, dynComparison);
+        renderProfileChart(current);
+      }
+
+      function updateControlDOM(current) {
+        var hubBtns = document.querySelectorAll('#hub-options .option-btn');
+        hubBtns.forEach(function (btn) {
+          var h = Number(btn.getAttribute('data-hub'));
+          btn.classList.toggle('is-selected', h === state.hub);
+        });
+
+        var hubSpec = current.hubSpec;
+        var extraLabel = document.getElementById('extra-battery-label');
+        if (extraLabel) {
+          extraLabel.textContent = '2. Kies Extra Accucapaciteit (+' + fmtNum(hubSpec.extraCap, 2) + ' kWh à ' + fmtEuro(hubSpec.extraPrice, 0) + ')';
+        }
+
+        for (var i = 0; i <= 3; i++) {
+          var capEl = document.getElementById('extra-cap-' + i);
+          var priceEl = document.getElementById('extra-price-' + i);
+          if (capEl) capEl.textContent = 'Totaal ' + fmtNum(hubSpec.baseCap + i * hubSpec.extraCap, 2) + ' kWh';
+          if (priceEl) priceEl.textContent = '+' + fmtEuro(i * hubSpec.extraPrice, 0);
+        }
+
+        var extraBtns = document.querySelectorAll('#extra-options .option-btn');
+        extraBtns.forEach(function (btn) {
+          var ex = Number(btn.getAttribute('data-extra'));
+          btn.classList.toggle('is-selected', ex === state.extra);
+        });
+
+        var contractBtns = document.querySelectorAll('#contract-options .option-btn');
+        contractBtns.forEach(function (btn) {
+          var c = btn.getAttribute('data-contract');
+          btn.classList.toggle('is-selected', c === state.contract);
+        });
+
+        // Airco switch DOM
+        var aircoBtn = document.getElementById('btn-toggle-airco');
+        var aircoText = document.getElementById('airco-state-text');
+        var aircoCard = document.getElementById('airco-switch-card');
+        var aircoDesc = document.getElementById('airco-status-desc');
+        if (aircoBtn) aircoBtn.setAttribute('aria-checked', state.airco ? 'true' : 'false');
+        if (aircoText) aircoText.textContent = state.airco ? 'AAN' : 'UIT';
+        if (aircoCard) aircoCard.classList.toggle('is-airco-on', state.airco);
+        if (aircoDesc) {
+          aircoDesc.textContent = state.airco
+            ? 'Actief: 70% gasbesparing (−' + fmtNum(current.gasSavedM3, 0) + ' m³) en +' + fmtNum(current.extraAircoElecTotal, 0) + ' kWh airco-stroom (COP 1:4).'
+            : 'Uit: 100% verwarmen via Intergas CV-ketel. Zet AAN voor 70% gasbesparing en COP 1:4 elektrische airco-warmte.';
+        }
+
+        // Zero-feed-in switch DOM
+        var zfBtn = document.getElementById('btn-toggle-zerofeed');
+        var zfText = document.getElementById('zerofeed-state-text');
+        var zfCard = document.getElementById('zerofeed-switch-card');
+        var zfDesc = document.getElementById('zerofeed-status-desc');
+        var isVast = state.contract === 'vast';
+        if (zfBtn) {
+          zfBtn.disabled = !isVast;
+          zfBtn.setAttribute('aria-checked', (isVast && state.zeroFeedIn) ? 'true' : 'false');
+        }
+        if (zfText) zfText.textContent = !isVast ? 'N.V.T.' : (state.zeroFeedIn ? 'AAN' : 'UIT');
+        if (zfCard) {
+          zfCard.classList.toggle('is-disabled', !isVast);
+          zfCard.classList.toggle('is-on', isVast && state.zeroFeedIn);
+        }
+        if (zfDesc) {
+          zfDesc.textContent = isVast
+            ? 'Alleen voor Vast contract: schakelt omvormer terug bij volle accu zodat teruglevering en terugleverkosten (€ 0,0450/kWh) naar € 0 gaan.'
+            : 'Niet van toepassing bij Dynamisch contract (geen terugleverkosten in rekening gebracht).';
+        }
+
+        // Preset buttons highlight
+        var pJaar = document.getElementById('preset-jaarnota');
+        var pBud = document.getElementById('preset-budget');
+        if (pJaar) pJaar.classList.toggle('is-selected', state.preset === 'jaarnota');
+        if (pBud) pBud.classList.toggle('is-selected', state.preset === 'budget');
+
+        // Chart badges
+        var chartBadge = document.getElementById('chart-airco-badge');
+        if (chartBadge) {
+          chartBadge.textContent = state.airco ? 'Airco: AAN (−70% gas)' : 'Airco: UIT';
+          chartBadge.className = state.airco ? 'tag tag-positive' : 'tag tag-neutral';
+        }
+        var profileUnit = document.getElementById('profile-chart-unit');
+        if (profileUnit) {
+          profileUnit.textContent = 'Vermogen per uur (kW) · ' + current.hubSpec.watts + 'W Hub · ' + fmtNum(current.totalCap, 2) + ' kWh accu';
+        }
+        var breakdownSub = document.getElementById('breakdown-subtitle');
+        if (breakdownSub) {
+          breakdownSub.textContent = current.tariff.name + ' · ' + current.hubSpec.shortLabel + ' (' + fmtNum(current.totalCap, 2) + ' kWh)';
+        }
+      }
+
+      function renderBreakdownTable(ref, cur) {
+        var tbody = document.getElementById('breakdown-tbody');
+        var tfoot = document.getElementById('breakdown-tfoot');
+        if (!tbody || !tfoot) return;
+
+        // Alle posten tellen exact op tot de totale jaarrekening
+        var baseElecGrossCost = cur.baseAfname * cur.tariff.elecImport;
+        var aircoElecGrossCost = (cur.grossAfname - cur.baseAfname) * cur.tariff.elecImport;
+        var batteryElecSavingEuro = -(cur.effectiveSolarOut * cur.tariff.elecImport + cur.winterArbitrageSavings);
+
+        var exactRows = [
+          {
+            label: 'Bruto stroomafname (basisprofiel)',
+            sub: fmtNum(cur.baseAfname, 0) + ' kWh × ' + fmtEuro(cur.tariff.elecImport, 4),
+            refVal: ref.elecImportCost,
+            curVal: baseElecGrossCost
+          },
+          {
+            label: 'Extra stroom airco-verwarming (COP 1:4)',
+            sub: state.airco
+              ? '+' + fmtNum(cur.extraAircoElecTotal, 0) + ' kWh totaal (waarvan ' + fmtNum(cur.grossAfname - cur.baseAfname, 0) + ' kWh netto extra vraag)'
+              : 'Schakelaar UIT — € 0,00',
+            refVal: 0,
+            curVal: aircoElecGrossCost,
+            isAircoRow: state.airco
+          },
+          {
+            label: 'Besparing op afname door Zendure accu',
+            sub: '−' + fmtNum(cur.effectiveSolarOut, 0) + ' kWh zon-opslag' +
+              (cur.winterArbitrageSavings > 0 ? ' · ' + fmtNum(cur.winterShiftedKwh, 0) + ' kWh uurladen' : ''),
+            refVal: 0,
+            curVal: batteryElecSavingEuro
+          },
+          {
+            label: 'Terugleververgoeding zonnepanelen',
+            sub: cur.zeroFeedInActive
+              ? '0 kWh (Zero-feed-in blokkeert ' + fmtNum(cur.unbilledTerug, 0) + ' kWh)'
+              : fmtNum(cur.billedTerug, 0) + ' kWh × ' + fmtEuro(cur.tariff.elecFeedIn, 4),
+            refVal: -ref.feedInCredit,
+            curVal: -cur.feedInCredit
+          },
+          {
+            label: 'Terugleverkosten',
+            sub: cur.tariff.elecFeedInFee > 0
+              ? fmtNum(cur.billedTerug, 0) + ' kWh × ' + fmtEuro(cur.tariff.elecFeedInFee, 4)
+              : '€ 0,00/kWh bij Dynamisch',
+            refVal: ref.feedInFeeCost,
+            curVal: cur.feedInFeeCost
+          },
+          {
+            label: 'Gasverbruik' + (state.airco ? ' (−70% door airco)' : ''),
+            sub: fmtNum(cur.finalGasM3, 0) + ' m³ × ' + fmtEuro(cur.tariff.gas, 4) +
+              (state.airco ? ' (bespaard: ' + fmtNum(cur.gasSavedM3, 0) + ' m³)' : ''),
+            refVal: ref.gasCost,
+            curVal: cur.gasCost,
+            isAircoRow: state.airco
+          },
+          {
+            label: 'Vastrecht Budget Energie (stroom + gas)',
+            sub: cur.tariff.name + ' (€ ' + fmtNum(cur.tariff.fixedSupply / 12, 2) + '/mnd)',
+            refVal: cur.tariff.fixedSupply,
+            curVal: cur.tariff.fixedSupply
+          },
+          {
+            label: 'Netbeheerkosten Liander (stroom + gas)',
+            sub: '€ 478,04 stroom + € 266,62 gas',
+            refVal: TARIFFS.lianderElec + TARIFFS.lianderGas,
+            curVal: TARIFFS.lianderElec + TARIFFS.lianderGas
+          },
+          {
+            label: 'Vermindering energiebelasting (overheid)',
+            sub: 'Vaste jaarlijkse belastingteruggave',
+            refVal: -TARIFFS.taxReduction,
+            curVal: -TARIFFS.taxReduction
+          },
+          {
+            label: 'Welkomstkorting (uitgesloten)',
+            sub: 'Conform instelling volledig op € 0,00 gezet',
+            refVal: 0,
+            curVal: 0
+          }
+        ];
+
+        var html = '';
+        exactRows.forEach(function (r) {
+          var diff = r.curVal - r.refVal;
+          var diffClass = diff < -0.5 ? 'delta-positive' : (diff > 0.5 ? 'delta-negative' : '');
+          var rowClass = r.isAircoRow ? ' class="is-selected-row"' : '';
+          html += '<tr' + rowClass + '>' +
+            '<td>' + r.label + '<span class="row-sub">' + r.sub + '</span></td>' +
+            '<td class="num">' + fmtEuro(r.refVal, 2) + '</td>' +
+            '<td class="num">' + fmtEuro(r.curVal, 2) + '</td>' +
+            '<td class="num ' + diffClass + '">' + (Math.abs(diff) < 0.01 ? '€ 0,00' : (diff > 0 ? '+' : '') + fmtEuro(diff, 2)) + '</td>' +
+            '</tr>';
+        });
+        tbody.innerHTML = html;
+
+        var totalDiff = cur.totalBill - ref.totalBill;
+        var totalDiffClass = totalDiff <= 0 ? 'delta-positive' : 'delta-negative';
+        tfoot.innerHTML = '<tr>' +
+          '<td>Totale Jaarrekening (incl. 21% BTW)<span class="row-sub">Maandbedrag: ' + fmtEuro(cur.totalBill / 12, 2) + ' / mnd</span></td>' +
+          '<td class="num">' + fmtEuro(ref.totalBill, 2) + '</td>' +
+          '<td class="num">' + fmtEuro(cur.totalBill, 2) + '</td>' +
+          '<td class="num ' + totalDiffClass + '">' + (totalDiff > 0 ? '+' : '') + fmtEuro(totalDiff, 2) + '</td>' +
+          '</tr>';
+      }
+
+      function renderMatrixTable() {
+        var tbody = document.getElementById('matrix-tbody');
+        var modeLabel = document.getElementById('matrix-mode-label');
+        if (!tbody) return;
+
+        var refSameAirco = computeReference(state.contract, state.airco);
+        if (modeLabel) {
+          modeLabel.textContent = TARIFFS[state.contract].name + ' · Airco ' + (state.airco ? 'AAN (−70% gas)' : 'UIT') +
+            (state.contract === 'vast' && state.zeroFeedIn ? ' · Zero-feed-in' : '');
+        }
+
+        var combos = [];
+        [800, 2400].forEach(function (hubId) {
+          for (var ex = 0; ex <= 3; ex++) {
+            combos.push({ hub: hubId, extra: ex });
+          }
+        });
+
+        var html = '';
+        combos.forEach(function (c) {
+          var res = computeScenario(Object.assign({}, state, { hub: c.hub, extra: c.extra }));
+          var accuSave = refSameAirco.totalBill - res.totalBill;
+          var payback = accuSave > 1 ? (res.hardwareCost / accuSave) : null;
+          var isSel = (c.hub === state.hub && c.extra === state.extra);
+
+          var name = res.hubSpec.shortLabel + (c.extra === 0 ? ' (Kaal)' : ' + ' + c.extra + 'x accu');
+          html += '<tr class="' + (isSel ? 'is-selected-row' : '') + '" style="cursor:pointer" onclick="selectHubAndExtra(' + c.hub + ',' + c.extra + ')">' +
+            '<td>' + name + '</td>' +
+            '<td class="num">' + fmtNum(res.totalCap, 2) + ' kWh</td>' +
+            '<td class="num">' + fmtEuro(res.hardwareCost, 0) + '</td>' +
+            '<td class="num">' + fmtNum(res.effectiveSolarOut, 0) + ' kWh</td>' +
+            '<td class="num delta-positive">' + fmtEuro(accuSave, 0) + '/jr</td>' +
+            '<td class="num">' + fmtEuro(res.totalBill, 0) + '/jr</td>' +
+            '<td class="num">' + (payback !== null ? fmtNum(payback, 1) + ' jr' : '—') + '</td>' +
+            '</tr>';
+        });
+        tbody.innerHTML = html;
+      }
+
+      // --- Charts ---
+      function renderCostChart(ref, vastRes, dynRes) {
+        var canvas = document.getElementById('chart-costs');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        var c1 = getCssVar('--data-1') || '#0f62fe';
+        var c2 = getCssVar('--data-2') || '#6929c4';
+        var c3 = getCssVar('--data-3') || '#005d5d';
+        var cCtx = getCssVar('--data-context') || '#8d8d8d';
+        var gridCol = getCssVar('--outline-variant') || '#e0e0e0';
+        var inkCol = getCssVar('--on-surface-variant') || '#525252';
+        var fontLabel = getCssVar('--font-label') || 'monospace';
+
+        var labels = [
+          ['Referentie', '(0 accu, 0 airco)'],
+          ['Vast 3-jarig', '(Gekozen hub)'],
+          ['Dynamisch', '(Gekozen hub)']
+        ];
+
+        var elecData = [
+          Math.round(ref.netElecCost),
+          Math.round(vastRes.netElecCost),
+          Math.round(dynRes.netElecCost)
+        ];
+        var gasData = [
+          Math.round(ref.gasCost),
+          Math.round(vastRes.gasCost),
+          Math.round(dynRes.gasCost)
+        ];
+        var fixedData = [
+          Math.round(ref.fixedTotal),
+          Math.round(vastRes.fixedTotal),
+          Math.round(dynRes.fixedTotal)
+        ];
+
+        if (costChart) {
+          costChart.data.labels = labels;
+          costChart.data.datasets[0].data = elecData;
+          costChart.data.datasets[1].data = gasData;
+          costChart.data.datasets[2].data = fixedData;
+          costChart.update();
+          return;
+        }
+
+        costChart = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [
+              { label: 'Stroom (netto)', data: elecData, backgroundColor: c1, borderWidth: 0 },
+              { label: 'Gas', data: gasData, backgroundColor: c2, borderWidth: 0 },
+              { label: 'Vaste kosten (netto)', data: fixedData, backgroundColor: cCtx, borderWidth: 0 }
+            ]
+          },
+          options: {
             responsive: true,
             maintainAspectRatio: false,
-            scales: {
-                y: { beginAtZero: true, grid: { color: '#333' }, ticks: { color: '#aaa', callback: function(value) { return value + ' W'; } } },
-                x: { grid: { color: '#333' }, ticks: { color: '#aaa' } }
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                position: 'top',
+                align: 'start',
+                labels: {
+                  boxWidth: 12,
+                  boxHeight: 12,
+                  color: inkCol,
+                  font: { family: fontLabel, size: 11 }
+                }
+              },
+              tooltip: {
+                callbacks: {
+                  footer: function (items) {
+                    var sum = items.reduce(function (acc, it) { return acc + it.parsed.y; }, 0);
+                    return 'Totaal: € ' + sum.toLocaleString('nl-NL');
+                  }
+                }
+              }
             },
-            plugins: { legend: { labels: { color: '#e0e0e0' } } }
+            scales: {
+              x: {
+                stacked: true,
+                grid: { display: false },
+                ticks: { color: inkCol, font: { family: fontLabel, size: 11 } }
+              },
+              y: {
+                stacked: true,
+                grid: { color: gridCol },
+                ticks: {
+                  color: inkCol,
+                  font: { family: fontLabel, size: 11 },
+                  callback: function (v) { return '€ ' + v; }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function renderProfileChart(res) {
+        var canvas = document.getElementById('chart-profile');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        var prof = buildHourlyProfile(res);
+        var c1 = getCssVar('--data-1') || '#0f62fe';
+        var c3 = getCssVar('--data-3') || '#005d5d';
+        var cPos = getCssVar('--positive') || '#198038';
+        var gridCol = getCssVar('--outline-variant') || '#e0e0e0';
+        var inkCol = getCssVar('--on-surface-variant') || '#525252';
+        var fontLabel = getCssVar('--font-label') || 'monospace';
+
+        if (profileChart) {
+          profileChart.data.labels = prof.hours;
+          profileChart.data.datasets[0].data = prof.loadKw;
+          profileChart.data.datasets[1].data = prof.solarKw;
+          profileChart.data.datasets[2].data = prof.batteryKw;
+          profileChart.update();
+          return;
         }
-    });
-}
 
-bereken();
-</script>
+        profileChart = new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: prof.hours,
+            datasets: [
+              {
+                label: 'Huisverbruik (kW)',
+                data: prof.loadKw,
+                borderColor: c1,
+                backgroundColor: c1,
+                borderWidth: 2,
+                pointRadius: 0,
+                tension: 0.25
+              },
+              {
+                label: 'Zonne-opwek (kW)',
+                data: prof.solarKw,
+                borderColor: cPos,
+                backgroundColor: cPos,
+                borderWidth: 2,
+                pointRadius: 0,
+                tension: 0.25
+              },
+              {
+                label: 'Accu (+ontladen / −laden kW)',
+                data: prof.batteryKw,
+                borderColor: c3,
+                backgroundColor: c3,
+                borderWidth: 2,
+                borderDash: [4, 3],
+                pointRadius: 0,
+                tension: 0.2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                position: 'top',
+                align: 'start',
+                labels: {
+                  boxWidth: 12,
+                  boxHeight: 12,
+                  color: inkCol,
+                  font: { family: fontLabel, size: 11 }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: {
+                  color: inkCol,
+                  maxTicksLimit: 8,
+                  font: { family: fontLabel, size: 11 }
+                }
+              },
+              y: {
+                grid: { color: gridCol },
+                ticks: {
+                  color: inkCol,
+                  font: { family: fontLabel, size: 11 },
+                  callback: function (v) { return v + ' kW'; }
+                }
+              }
+            }
+          }
+        });
+      }
 
+      // --- State Persistence ---
+      function persistState() {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          window.notebookAppApi.setAppState({
+            hub: state.hub,
+            extra: state.extra,
+            contract: state.contract,
+            airco: state.airco,
+            zeroFeedIn: state.zeroFeedIn,
+            preset: state.preset,
+            afname: state.afname,
+            terug: state.terug,
+            gas: state.gas,
+            season: state.season
+          });
+        }
+      }
+
+      function syncAllInputsToState() {
+        var sa = document.getElementById('slider-afname');
+        var na = document.getElementById('input-afname');
+        if (sa) sa.value = state.afname;
+        if (na) na.value = state.afname;
+
+        var st = document.getElementById('slider-terug');
+        var nt = document.getElementById('input-terug');
+        if (st) st.value = state.terug;
+        if (nt) nt.value = state.terug;
+
+        var sg = document.getElementById('slider-gas');
+        var ng = document.getElementById('input-gas');
+        if (sg) sg.value = state.gas;
+        if (ng) ng.value = state.gas;
+
+        var tw = document.getElementById('tab-winter');
+        var ts = document.getElementById('tab-summer');
+        if (tw) {
+          tw.classList.toggle('is-active', state.season === 'winter');
+          tw.setAttribute('aria-selected', state.season === 'winter' ? 'true' : 'false');
+        }
+        if (ts) {
+          ts.classList.toggle('is-active', state.season === 'summer');
+          ts.setAttribute('aria-selected', state.season === 'summer' ? 'true' : 'false');
+        }
+      }
+
+      // --- Hoisted Global Handlers (attached to window for inline onclick/oninput) ---
+      window.selectHub = function selectHub(hubId) {
+        state.hub = hubId === 2400 ? 2400 : 800;
+        recalculateAll();
+        persistState();
+      };
+
+      window.selectExtra = function selectExtra(count) {
+        state.extra = Math.max(0, Math.min(3, Number(count) || 0));
+        recalculateAll();
+        persistState();
+      };
+
+      window.selectHubAndExtra = function selectHubAndExtra(hubId, extraCount) {
+        state.hub = hubId === 2400 ? 2400 : 800;
+        state.extra = Math.max(0, Math.min(3, Number(extraCount) || 0));
+        recalculateAll();
+        persistState();
+      };
+
+      window.selectContract = function selectContract(type) {
+        state.contract = type === 'dynamisch' ? 'dynamisch' : 'vast';
+        recalculateAll();
+        persistState();
+      };
+
+      window.toggleAirco = function toggleAirco() {
+        state.airco = !state.airco;
+        recalculateAll();
+        persistState();
+      };
+
+      window.toggleZeroFeedIn = function toggleZeroFeedIn() {
+        if (state.contract !== 'vast') return;
+        state.zeroFeedIn = !state.zeroFeedIn;
+        recalculateAll();
+        persistState();
+      };
+
+      window.applyPreset = function applyPreset(key) {
+        var p = PRESETS[key];
+        if (!p) return;
+        state.preset = key;
+        state.afname = p.afname;
+        state.terug = p.terug;
+        state.gas = p.gas;
+        syncAllInputsToState();
+        recalculateAll();
+        persistState();
+      };
+
+      window.selectSeason = function selectSeason(season) {
+        state.season = season === 'summer' ? 'summer' : 'winter';
+        syncAllInputsToState();
+        recalculateAll();
+        persistState();
+      };
+
+      // Dedicated slider vs number handlers (prevents snap-back)
+      window.syncAfnameFromSlider = function syncAfnameFromSlider(val) {
+        var n = Math.max(0, Number(val) || 0);
+        state.afname = n;
+        state.preset = 'custom';
+        var el = document.getElementById('input-afname');
+        if (el) el.value = n;
+        recalculateAll();
+        persistState();
+      };
+
+      window.syncAfnameFromNumber = function syncAfnameFromNumber(val) {
+        var n = Math.max(0, Math.min(20000, Number(val) || 0));
+        state.afname = n;
+        state.preset = 'custom';
+        var el = document.getElementById('slider-afname');
+        if (el) el.value = Math.min(10000, Math.max(1000, n));
+        recalculateAll();
+        persistState();
+      };
+
+      window.syncTerugFromSlider = function syncTerugFromSlider(val) {
+        var n = Math.max(0, Number(val) || 0);
+        state.terug = n;
+        state.preset = 'custom';
+        var el = document.getElementById('input-terug');
+        if (el) el.value = n;
+        recalculateAll();
+        persistState();
+      };
+
+      window.syncTerugFromNumber = function syncTerugFromNumber(val) {
+        var n = Math.max(0, Math.min(20000, Number(val) || 0));
+        state.terug = n;
+        state.preset = 'custom';
+        var el = document.getElementById('slider-terug');
+        if (el) el.value = Math.min(8000, Math.max(0, n));
+        recalculateAll();
+        persistState();
+      };
+
+      window.syncGasFromSlider = function syncGasFromSlider(val) {
+        var n = Math.max(0, Number(val) || 0);
+        state.gas = n;
+        state.preset = 'custom';
+        var el = document.getElementById('input-gas');
+        if (el) el.value = n;
+        recalculateAll();
+        persistState();
+      };
+
+      window.syncGasFromNumber = function syncGasFromNumber(val) {
+        var n = Math.max(0, Math.min(5000, Number(val) || 0));
+        state.gas = n;
+        state.preset = 'custom';
+        var el = document.getElementById('slider-gas');
+        if (el) el.value = Math.min(2500, Math.max(200, n));
+        recalculateAll();
+        persistState();
+      };
+
+      window.resetDefaults = function resetDefaults(btn) {
+        if (btn && btn.dataset.armed !== 'true') {
+          btn.dataset.armed = 'true';
+          btn.textContent = 'Klik nogmaals voor herstel';
+          setTimeout(function () {
+            if (btn.dataset.armed === 'true') {
+              btn.dataset.armed = 'false';
+              btn.textContent = 'Herstel standaardwaarden';
+            }
+          }, 3000);
+          return;
+        }
+        if (btn) {
+          btn.dataset.armed = 'false';
+          btn.textContent = 'Herstel standaardwaarden';
+        }
+        state = Object.assign({}, DEFAULT_STATE);
+        syncAllInputsToState();
+        recalculateAll();
+        persistState();
+      };
+
+      window.exportCsv = function exportCsv() {
+        var cur = computeScenario(state);
+        var ref = computeReference(state.contract, false);
+        var lines = [
+          'Onderdeel;Referentie (EUR);Gekozen Configuratie (EUR)',
+          'Systeem;' + 'Geen accu' + ';' + cur.hubSpec.shortLabel + ' (' + cur.totalCap + ' kWh)',
+          'Contract;' + cur.tariff.name + ';' + cur.tariff.name,
+          'Verwarmen met airco;' + 'Nee' + ';' + (state.airco ? 'Ja (-70% gas COP 1:4)' : 'Nee'),
+          'Zero-feed-in;' + 'Nee' + ';' + (cur.zeroFeedInActive ? 'Ja' : 'Nee'),
+          'Netto stroomkosten;' + ref.netElecCost.toFixed(2) + ';' + cur.netElecCost.toFixed(2),
+          'Gaskosten;' + ref.gasCost.toFixed(2) + ';' + cur.gasCost.toFixed(2),
+          'Vaste kosten (vastrecht + netbeheer - verm. EB);' + ref.fixedTotal.toFixed(2) + ';' + cur.fixedTotal.toFixed(2),
+          'Welkomstkorting;0.00;0.00',
+          'Totale jaarrekening;' + ref.totalBill.toFixed(2) + ';' + cur.totalBill.toFixed(2)
+        ];
+        if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+          window.notebookAppApi.triggerFileDownload({
+            content: lines.join('\n'),
+            contentType: 'text/csv',
+            encoding: 'UTF-8',
+            filename: 'zendure-v12-berekening.csv'
+          });
+        }
+      };
+
+      // --- Initialization ---
+      async function initApp() {
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+            var saved = await window.notebookAppApi.getAppState();
+            if (saved && typeof saved === 'object') {
+              if (saved.hub === 800 || saved.hub === 2400) state.hub = saved.hub;
+              if (typeof saved.extra === 'number') state.extra = Math.max(0, Math.min(3, saved.extra));
+              if (saved.contract === 'vast' || saved.contract === 'dynamisch') state.contract = saved.contract;
+              if (typeof saved.airco === 'boolean') state.airco = saved.airco;
+              if (typeof saved.zeroFeedIn === 'boolean') state.zeroFeedIn = saved.zeroFeedIn;
+              if (typeof saved.preset === 'string') state.preset = saved.preset;
+              if (typeof saved.afname === 'number') state.afname = saved.afname;
+              if (typeof saved.terug === 'number') state.terug = saved.terug;
+              if (typeof saved.gas === 'number') state.gas = saved.gas;
+              if (saved.season === 'winter' || saved.season === 'summer') state.season = saved.season;
+            }
+          }
+        } catch (err) {
+          // Graceful fallback to defaults if state cannot be read
+        }
+
+        syncAllInputsToState();
+        recalculateAll();
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
 </body>
 </html>
